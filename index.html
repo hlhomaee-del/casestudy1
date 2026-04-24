@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClaimLab Pro — Medical Billing Investigation Lab</title>
+<style>
+:root {
+  --bg-dark: #0a0e1a;
+  --bg-panel: rgba(15,22,42,0.85);
+  --bg-card: rgba(20,30,55,0.7);
+  --bg-glass: rgba(255,255,255,0.06);
+  --bg-glass-hover: rgba(255,255,255,0.12);
+  --accent-cyan: #00e5ff;
+  --accent-teal: #00bfa5;
+  --accent-purple: #b388ff;
+  --accent-pink: #ff4081;
+  --accent-amber: #ffc400;
+  --accent-green: #69f0ae;
+  --accent-red: #ff5252;
+  --accent-orange: #ff9100;
+  --text-primary: #e8eaf6;
+  --text-secondary: #90a4ae;
+  --text-dim: #546e7a;
+  --border-subtle: rgba(255,255,255,0.08);
+  --border-glow: rgba(0,229,255,0.3);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+  --shadow-glow: 0 0 20px rgba(0,229,255,0.15);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --font-display: 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --font-body: 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --font-mono: 'Consolas', 'Courier New', monospace;
+  --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: 
+    radial-gradient(ellipse at 20% 20%, rgba(0,229,255,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(179,136,255,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(255,64,129,0.03) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+::-webkit-scrollbar-thumb { background: rgba(0,229,255,0.3); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,229,255,0.5); }
+
+/* === TYPOGRAPHY === */
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); }
+h2 { font-size: clamp(1.4rem, 3vw, 2rem); margin-bottom: 0.5em; }
+h3 { font-size: clamp(1.1rem, 2vw, 1.4rem); }
+
+/* === LAYOUT === */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+section {
+  padding: 60px 0;
+  display: none;
+  animation: fadeIn 0.5s ease;
+}
+section.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes bounceIn { 0% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.05); } 70% { transform: scale(0.95); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes correctFlash { 0% { box-shadow: 0 0 0 0 rgba(105,240,174,0.6); } 100% { box-shadow: 0 0 30px 10px rgba(105,240,174,0); } }
+@keyframes wrongShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@keyframes confetti { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(-100px) rotate(720deg); opacity: 0; } }
+
+/* === GLASS PANELS === */
+.glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: var(--transition);
+}
+.glass:hover { background: var(--bg-glass-hover); border-color: rgba(255,255,255,0.12); }
+.glass-accent {
+  background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(179,136,255,0.08));
+  border: 1px solid rgba(0,229,255,0.15);
+}
+
+/* === BUTTONS === */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 24px;
+  border: none; border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: 0.95rem; font-weight: 600;
+  cursor: pointer; transition: var(--transition);
+  text-decoration: none; position: relative; overflow: hidden;
+}
+.btn::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(rgba(255,255,255,0.1), transparent);
+  opacity: 0; transition: var(--transition);
+}
+.btn:hover::after { opacity: 1; }
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-teal));
+  color: #0a0e1a;
+}
+.btn-primary:hover { box-shadow: 0 4px 20px rgba(0,229,255,0.4); transform: translateY(-2px); }
+
+.btn-secondary {
+  background: var(--bg-glass);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+.btn-secondary:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+.btn-success { background: linear-gradient(135deg, var(--accent-green), var(--accent-teal)); color: #0a0e1a; }
+.btn-warning { background: linear-gradient(135deg, var(--accent-amber), var(--accent-orange)); color: #0a0e1a; }
+.btn-danger { background: linear-gradient(135deg, var(--accent-pink), var(--accent-red)); color: #fff; }
+
+.btn-lg { padding: 16px 36px; font-size: 1.1rem; border-radius: var(--radius); }
+.btn-sm { padding: 8px 16px; font-size: 0.85rem; }
+
+/* === NAVIGATION === */
+.top-nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,14,26,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 12px 0;
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 1200px; margin: 0 auto; padding: 0 20px;
+  flex-wrap: wrap; gap: 8px;
+}
+.nav-logo {
+  font-size: 1.1rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav-link {
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 0.8rem; font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent; border: 1px solid transparent;
+  cursor: pointer; transition: var(--transition);
+  white-space: nowrap;
+}
+.nav-link:hover { color: var(--accent-cyan); border-color: rgba(0,229,255,0.2); }
+.nav-link.active { color: var(--accent-cyan); background: rgba(0,229,255,0.1); border-color: rgba(0,229,255,0.3); }
+.nav-controls { display: flex; align-items: center; gap: 12px; }
+
+/* === PROGRESS BAR === */
+.progress-bar-container {
+  position: fixed; top: 56px; left: 0; right: 0;
+  height: 3px; background: rgba(255,255,255,0.05); z-index: 99;
+}
+.progress-bar-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink));
+  transition: width 0.5s ease;
+}
+
+/* === SCORE DISPLAY === */
+.score-badge {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 20px;
+  background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.2);
+  font-size: 0.85rem; font-weight: 700; color: var(--accent-cyan);
+}
+
+/* === CARDS === */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin: 24px 0; }
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: var(--transition);
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+  opacity: 0; transition: var(--transition);
+}
+.card:hover { transform: translateY(-4px); border-color: rgba(0,229,255,0.2); box-shadow: var(--shadow-glow); }
+.card:hover::before { opacity: 1; }
+
+.card-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; margin-bottom: 16px;
+}
+
+/* === ACCORDION === */
+.accordion { margin: 16px 0; }
+.accordion-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px; overflow: hidden;
+}
+.accordion-header {
+  padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; font-weight: 600; font-size: 0.95rem;
+  transition: var(--transition);
+}
+.accordion-header:hover { background: var(--bg-glass-hover); }
+.accordion-arrow { transition: transform 0.3s ease; font-size: 0.8rem; }
+.accordion-item.open .accordion-arrow { transform: rotate(180deg); }
+.accordion-body {
+  max-height: 0; overflow: hidden; transition: max-height 0.4s ease;
+  padding: 0 20px;
+}
+.accordion-item.open .accordion-body { max-height: 2000px; padding: 0 20px 20px; }
+
+/* === TABS === */
+.tabs { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 10px 20px; border-radius: 8px 8px 0 0;
+  background: var(--bg-glass); border: 1px solid var(--border-subtle);
+  border-bottom: none;
+  color: var(--text-secondary); font-weight: 600; font-size: 0.9rem;
+  cursor: pointer; transition: var(--transition);
+}
+.tab-btn:hover { color: var(--text-primary); }
+.tab-btn.active { background: var(--bg-card); color: var(--accent-cyan); border-color: rgba(0,229,255,0.3); }
+.tab-content { display: none; animation: fadeIn 0.3s ease; }
+.tab-content.active { display: block; }
+
+/* === QUIZ / MCQ === */
+.quiz-question {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 24px; margin: 16px 0;
+}
+.quiz-question h4 { margin-bottom: 16px; color: var(--text-primary); }
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
+.quiz-option {
+  padding: 14px 18px; border-radius: var(--radius-sm);
+  background: var(--bg-glass); border: 1px solid var(--border-subtle);
+  cursor: pointer; transition: var(--transition);
+  font-size: 0.95rem; display: flex; align-items: flex-start; gap: 10px;
+}
+.quiz-option:hover:not(.disabled) { border-color: var(--accent-cyan); background: rgba(0,229,255,0.05); }
+.quiz-option.selected { border-color: var(--accent-cyan); background: rgba(0,229,255,0.1); }
+.quiz-option.correct { border-color: var(--accent-green); background: rgba(105,240,174,0.1); animation: correctFlash 0.5s ease; }
+.quiz-option.incorrect { border-color: var(--accent-red); background: rgba(255,82,82,0.1); animation: wrongShake 0.4s ease; }
+.quiz-option.disabled { pointer-events: none; opacity: 0.7; }
+.quiz-option-letter {
+  min-width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.1); font-weight: 700; font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.quiz-feedback {
+  margin-top: 12px; padding: 14px; border-radius: var(--radius-sm);
+  font-size: 0.9rem; line-height: 1.5;
+  display: none;
+}
+.quiz-feedback.show { display: block; animation: slideUp 0.3s ease; }
+.quiz-feedback.hint { background: rgba(255,196,0,0.1); border: 1px solid rgba(255,196,0,0.3); color: var(--accent-amber); }
+.quiz-feedback.correct-fb { background: rgba(105,240,174,0.1); border: 1px solid rgba(105,240,174,0.3); color: var(--accent-green); }
+.quiz-feedback.reveal { background: rgba(179,136,255,0.1); border: 1px solid rgba(179,136,255,0.3); color: var(--accent-purple); }
+.quiz-feedback.error-fb { background: rgba(255,82,82,0.1); border: 1px solid rgba(255,82,82,0.3); color: var(--accent-red); }
+
+.attempts-indicator {
+  display: flex; gap: 6px; margin-top: 10px; align-items: center;
+  font-size: 0.8rem; color: var(--text-dim);
+}
+.attempt-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+}
+.attempt-dot.used { background: var(--accent-red); }
+.attempt-dot.success { background: var(--accent-green); }
+
+/* === EVIDENCE DRAWER === */
+.evidence-drawer {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  margin: 12px 0; overflow: hidden;
+}
+.evidence-header {
+  padding: 14px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; font-weight: 600; font-size: 0.9rem;
+  background: rgba(0,229,255,0.05);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.evidence-header:hover { background: rgba(0,229,255,0.08); }
+.evidence-body { padding: 0; max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.4s ease; }
+.evidence-drawer.open .evidence-body { max-height: 2000px; padding: 18px; }
+
+/* === SOAP NOTE === */
+.soap-panel {
+  background: linear-gradient(135deg, rgba(20,30,55,0.9), rgba(10,14,26,0.9));
+  border: 1px solid rgba(179,136,255,0.2);
+  border-radius: var(--radius); padding: 24px;
+  font-family: var(--font-mono); font-size: 0.9rem;
+  line-height: 1.8; margin: 16px 0;
+}
+.soap-label {
+  color: var(--accent-purple); font-weight: 700;
+  display: inline-block; margin-bottom: 4px;
+  font-family: var(--font-display); font-size: 0.85rem;
+  letter-spacing: 0.05em; text-transform: uppercase;
+}
+.soap-section { margin-bottom: 16px; }
+
+/* === FORM AREA === */
+.cms-form-area {
+  background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  border: 1px solid rgba(0,229,255,0.15);
+  border-radius: var(--radius-lg);
+  padding: 24px; margin: 20px 0;
+}
+.form-field {
+  margin-bottom: 16px;
+}
+.form-label {
+  display: block; font-size: 0.8rem; font-weight: 600;
+  color: var(--text-secondary); margin-bottom: 6px;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.form-input, .form-select {
+  width: 100%; padding: 12px 16px;
+  background: var(--bg-glass); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary); font-family: var(--font-body); font-size: 0.95rem;
+  transition: var(--transition);
+}
+.form-input:focus, .form-select:focus {
+  outline: none; border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(0,229,255,0.1);
+}
+.form-select { cursor: pointer; }
+.form-select option { background: var(--bg-dark); color: var(--text-primary); }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+
+.form-field.correct-field .form-input,
+.form-field.correct-field .form-select { border-color: var(--accent-green); background: rgba(105,240,174,0.05); }
+.form-field.incorrect-field .form-input,
+.form-field.incorrect-field .form-select { border-color: var(--accent-red); background: rgba(255,82,82,0.05); }
+
+/* === MATCHING / DRAG === */
+.match-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 16px 0; }
+.match-column { display: flex; flex-direction: column; gap: 8px; }
+.match-item {
+  padding: 12px 16px; border-radius: var(--radius-sm);
+  background: var(--bg-glass); border: 1px solid var(--border-subtle);
+  cursor: pointer; transition: var(--transition);
+  font-size: 0.9rem;
+}
+.match-item:hover { border-color: var(--accent-cyan); }
+.match-item.selected { border-color: var(--accent-cyan); background: rgba(0,229,255,0.1); }
+.match-item.matched { border-color: var(--accent-green); background: rgba(105,240,174,0.08); pointer-events: none; }
+
+/* === CONFIDENCE RATING === */
+.confidence-scale {
+  display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap;
+}
+.confidence-btn {
+  padding: 8px 16px; border-radius: 20px;
+  background: var(--bg-glass); border: 1px solid var(--border-subtle);
+  color: var(--text-secondary); font-size: 0.85rem; font-weight: 600;
+  cursor: pointer; transition: var(--transition);
+}
+.confidence-btn:hover { border-color: var(--accent-amber); color: var(--accent-amber); }
+.confidence-btn.selected { background: rgba(255,196,0,0.15); border-color: var(--accent-amber); color: var(--accent-amber); }
+
+/* === REFLECTION === */
+.reflection-box {
+  background: linear-gradient(135deg, rgba(179,136,255,0.08), rgba(255,64,129,0.05));
+  border: 1px solid rgba(179,136,255,0.2);
+  border-radius: var(--radius); padding: 20px; margin: 20px 0;
+}
+.reflection-box h4 { color: var(--accent-purple); margin-bottom: 12px; }
+.reflection-input {
+  width: 100%; min-height: 80px; padding: 12px;
+  background: rgba(0,0,0,0.2); border: 1px solid rgba(179,136,255,0.15);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary); font-family: var(--font-body); font-size: 0.9rem;
+  resize: vertical;
+}
+.reflection-input:focus { outline: none; border-color: var(--accent-purple); }
+
+/* === STICKY BUTTONS === */
+.sticky-actions {
+  position: fixed; bottom: 20px; right: 20px; z-index: 90;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.sticky-btn {
+  width: 50px; height: 50px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: none; cursor: pointer; font-size: 1.2rem;
+  box-shadow: var(--shadow-lg); transition: var(--transition);
+}
+.sticky-btn:hover { transform: scale(1.1); }
+.sticky-btn.claim-btn { background: linear-gradient(135deg, var(--accent-cyan), var(--accent-teal)); color: #0a0e1a; }
+.sticky-btn.evidence-btn { background: linear-gradient(135deg, var(--accent-purple), #7c4dff); color: #fff; }
+
+/* === SECTION HEADERS === */
+.section-header {
+  text-align: center; margin-bottom: 40px;
+  position: relative;
+}
+.section-header::after {
+  content: ''; display: block;
+  width: 60px; height: 3px; margin: 16px auto 0;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+  border-radius: 2px;
+}
+.section-number {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-teal));
+  color: #0a0e1a; font-weight: 700; font-size: 0.95rem;
+  margin-bottom: 12px;
+}
+.section-subtitle { color: var(--text-secondary); font-size: 0.95rem; margin-top: 8px; }
+
+/* === BADGE / TAG === */
+.badge {
+  display: inline-flex; align-items: center; padding: 4px 10px;
+  border-radius: 12px; font-size: 0.75rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.badge-cyan { background: rgba(0,229,255,0.15); color: var(--accent-cyan); }
+.badge-purple { background: rgba(179,136,255,0.15); color: var(--accent-purple); }
+.badge-green { background: rgba(105,240,174,0.15); color: var(--accent-green); }
+.badge-amber { background: rgba(255,196,0,0.15); color: var(--accent-amber); }
+.badge-pink { background: rgba(255,64,129,0.15); color: var(--accent-pink); }
+
+/* === SUMMARY SECTION === */
+.summary-output {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 24px; margin: 20px 0;
+  font-family: var(--font-mono); font-size: 0.85rem;
+  line-height: 1.7; white-space: pre-wrap;
+  max-height: 400px; overflow-y: auto;
+}
+
+/* === SOUND TOGGLE === */
+.sound-toggle {
+  background: var(--bg-glass); border: 1px solid var(--border-subtle);
+  border-radius: 20px; padding: 6px 12px;
+  color: var(--text-secondary); font-size: 0.8rem;
+  cursor: pointer; transition: var(--transition);
+  display: flex; align-items: center; gap: 6px;
+}
+.sound-toggle.on { color: var(--accent-cyan); border-color: rgba(0,229,255,0.3); }
+
+/* === STATUS INDICATORS === */
+.status-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  display: inline-block;
+}
+.status-dot.green { background: var(--accent-green); }
+.status-dot.amber { background: var(--accent-amber); }
+.status-dot.red { background: var(--accent-red); }
+.status-dot.grey { background: var(--text-dim); }
+
+/* === SKILL METER === */
+.skill-meter { margin: 8px 0; }
+.skill-meter-label { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px; display: flex; justify-content: space-between; }
+.skill-meter-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+.skill-meter-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+/* === FOOTER === */
+.footer {
+  text-align: center; padding: 40px 20px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-dim); font-size: 0.85rem;
+  position: relative; z-index: 1;
+}
+.footer-credit {
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 600; font-size: 0.9rem;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-inner { justify-content: space-between; }
+  .match-container { grid-template-columns: 1fr; }
+  .card-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .sticky-actions { bottom: 10px; right: 10px; }
+  .sticky-btn { width: 44px; height: 44px; font-size: 1rem; }
+  section { padding: 40px 0; }
+}
+
+/* === UTILITY === */
+.text-cyan { color: var(--accent-cyan); }
+.text-purple { color: var(--accent-purple); }
+.text-green { color: var(--accent-green); }
+.text-amber { color: var(--accent-amber); }
+.text-pink { color: var(--accent-pink); }
+.text-dim { color: var(--text-dim); }
+.text-secondary { color: var(--text-secondary); }
+.mt-1 { margin-top: 8px; } .mt-2 { margin-top: 16px; } .mt-3 { margin-top: 24px; }
+.mb-1 { margin-bottom: 8px; } .mb-2 { margin-bottom: 16px; } .mb-3 { margin-bottom: 24px; }
+.flex { display: flex; } .flex-col { flex-direction: column; }
+.items-center { align-items: center; } .justify-between { justify-content: space-between; }
+.gap-1 { gap: 8px; } .gap-2 { gap: 16px; } .gap-3 { gap: 24px; }
+.w-full { width: 100%; }
+.hidden { display: none !important; }
+
+.highlight-reveal {
+  animation: bounceIn 0.4s ease;
+}
+
+/* Code hunt styling */
+.code-option {
+  padding: 14px 18px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  margin: 6px 0;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.code-option:hover:not(.disabled) { border-color: var(--accent-amber); background: rgba(255,196,0,0.05); }
+.code-option .code-id { font-family: var(--font-mono); font-weight: 700; color: var(--accent-amber); min-width: 90px; }
+.code-option .code-desc { font-size: 0.9rem; }
+
+/* Confetti */
+.confetti-piece {
+  position: fixed;
+  width: 10px; height: 10px;
+  z-index: 9999;
+  animation: confetti 1s ease forwards;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<!-- ============ TOP NAVIGATION ============ -->
+<nav class="top-nav">
+  <div class="nav-inner">
+    <div class="nav-logo">⚕ ClaimLab Pro</div>
+    <div class="nav-links">
+      <button class="nav-link active" onclick="goToSection('welcome')">Mission</button>
+      <button class="nav-link" onclick="goToSection('review')">Review</button>
+      <button class="nav-link" onclick="goToSection('case1')">Case 1</button>
+      <button class="nav-link" onclick="goToSection('case2')">Case 2</button>
+      <button class="nav-link" onclick="goToSection('case3')">Case 3</button>
+      <button class="nav-link" onclick="goToSection('codehunt')">Code Hunt</button>
+      <button class="nav-link" onclick="goToSection('decisions')">Decisions</button>
+      <button class="nav-link" onclick="goToSection('summary')">Summary</button>
+    </div>
+    <div class="nav-controls">
+      <div class="score-badge" id="scoreBadge">★ <span id="totalScore">0</span> / <span id="maxScore">0</span></div>
+      <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔇 Sound</button>
+    </div>
+  </div>
+</nav>
+
+<div class="progress-bar-container">
+  <div class="progress-bar-fill" id="progressBar"></div>
+</div>
+
+<!-- ============ SECTION 1: WELCOME ============ -->
+<section id="sec-welcome" class="active">
+  <div class="container">
+    <div style="text-align:center; padding: 40px 0 20px;">
+      <div style="font-size: 3rem; margin-bottom: 16px;">⚕</div>
+      <h1 style="background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+        ClaimLab Pro
+      </h1>
+      <p style="font-size: 1.2rem; color: var(--text-secondary); margin-top: 8px;">Medical Billing Investigation Lab</p>
+    </div>
+
+    <div class="glass glass-accent" style="max-width: 750px; margin: 24px auto;">
+      <h3 class="text-cyan" style="margin-bottom: 12px;">Your Mission</h3>
+      <p>You are a medical billing specialist. Today you will investigate patient encounters, decode clinical documentation, hunt for correct codes, build claims, and determine whether each claim will survive — or fail.</p>
+      <p class="mt-2">This is not a memorization exercise. You must <strong>think, investigate, verify, and reason</strong> your way through each case. Every decision must be supported by evidence in the documentation.</p>
+    </div>
+
+    <div class="card-grid" style="max-width: 750px; margin: 24px auto;">
+      <div class="card">
+        <div class="card-icon" style="background: rgba(0,229,255,0.15); color: var(--accent-cyan);">🔍</div>
+        <h4>Investigate</h4>
+        <p class="text-secondary" style="font-size:0.9rem;">Read SOAP notes, examine patient data, and identify billable services from clinical evidence.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(179,136,255,0.15); color: var(--accent-purple);">🧩</div>
+        <h4>Build Claims</h4>
+        <p class="text-secondary" style="font-size:0.9rem;">Place the right information in the right CMS-1500 fields. Every box matters.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(255,196,0,0.15); color: var(--accent-amber);">🎯</div>
+        <h4>Hunt Codes</h4>
+        <p class="text-secondary" style="font-size:0.9rem;">Navigate through code categories to find the exact ICD-10, CPT, and modifiers that match the documentation.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(255,64,129,0.15); color: var(--accent-pink);">⚖</div>
+        <h4>Judge Claims</h4>
+        <p class="text-secondary" style="font-size:0.9rem;">Determine whether a claim will pass, be rejected, or be denied — and explain exactly why.</p>
+      </div>
+    </div>
+
+    <div class="glass" style="max-width: 750px; margin: 24px auto;">
+      <h3 style="margin-bottom: 12px;">📋 How This Lab Works</h3>
+      <div class="accordion">
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            <span>Scoring & Attempts</span>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            <p>You get up to <strong>3 attempts</strong> per question. Full points on the first try, reduced on second, further reduced on third. If you use all three, the correct answer is revealed with a full explanation. Your summary reflects your overall performance constructively.</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            <span>Sections</span>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            <p>Progress through: <strong>Strategic Review → Case Investigations → Code Hunt → Decision Zone → Summary</strong>. Each section builds on the last. You can navigate freely using the top menu.</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header" onclick="toggleAccordion(this)">
+            <span>Reflection Prompts</span>
+            <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            <p>Throughout the lab, you'll find reflection prompts. These are part of your learning — they help you notice <em>how</em> you think, not just <em>what</em> you know. Your responses appear in your final summary.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 32px;">
+      <button class="btn btn-primary btn-lg" onclick="goToSection('review')" style="animation: pulse 2s infinite;">
+        Begin Investigation →
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 2: STRATEGIC REVIEW ============ -->
+<section id="sec-review">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <h2>Strategic Review</h2>
+      <p class="section-subtitle">Warm up your billing brain before the real cases begin</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('review', 'soap-tab')">SOAP Notes</button>
+      <button class="tab-btn" onclick="switchTab('review', 'codes-tab')">Codes & Modifiers</button>
+      <button class="tab-btn" onclick="switchTab('review', 'cms-tab')">CMS-1500 Boxes</button>
+      <button class="tab-btn" onclick="switchTab('review', 'traps-tab')">Claim Traps</button>
+    </div>
+
+    <!-- SOAP Tab -->
+    <div id="review-soap-tab" class="tab-content active">
+      <div class="glass mb-3">
+        <h3 class="text-cyan mb-2">SOAP Note Interpretation</h3>
+        <p class="text-secondary mb-2">Before you can bill, you must read. Each section of a SOAP note serves a different purpose. Match each section to what it tells a biller.</p>
+        
+        <div id="soapMatch" class="match-container">
+          <div class="match-column" id="soapMatchLeft"></div>
+          <div class="match-column" id="soapMatchRight"></div>
+        </div>
+        <div id="soapMatchFeedback" class="quiz-feedback"></div>
+        <button class="btn btn-secondary btn-sm mt-2" onclick="checkSoapMatch()">Check Matches</button>
+      </div>
+
+      <div class="quiz-question" id="q-soap1"></div>
+      <div class="quiz-question" id="q-soap2"></div>
+    </div>
+
+    <!-- Codes Tab -->
+    <div id="review-codes-tab" class="tab-content">
+      <div class="glass mb-3">
+        <h3 class="text-amber mb-2">ICD-10 vs CPT: Know the Difference</h3>
+        <p class="text-secondary mb-2">A common error is confusing where diagnosis codes go versus procedure codes. These warm-ups sharpen that distinction.</p>
+      </div>
+      <div class="quiz-question" id="q-code1"></div>
+      <div class="quiz-question" id="q-code2"></div>
+      <div class="quiz-question" id="q-mod1"></div>
+    </div>
+
+    <!-- CMS Tab -->
+    <div id="review-cms-tab" class="tab-content">
+      <div class="glass mb-3">
+        <h3 class="text-purple mb-2">CMS-1500 Key Boxes</h3>
+        <p class="text-secondary mb-2">Knowing which box holds which information is fundamental. These questions test your mental map of the form.</p>
+      </div>
+      <div class="quiz-question" id="q-cms1"></div>
+      <div class="quiz-question" id="q-cms2"></div>
+      <div class="quiz-question" id="q-cms3"></div>
+    </div>
+
+    <!-- Traps Tab -->
+    <div id="review-traps-tab" class="tab-content">
+      <div class="glass mb-3">
+        <h3 class="text-pink mb-2">Common Claim Traps</h3>
+        <p class="text-secondary mb-2">These scenarios test whether you can spot the difference between a rejection (the claim never gets processed) and a denial (the claim is processed but payment is refused).</p>
+      </div>
+      <div class="quiz-question" id="q-trap1"></div>
+      <div class="quiz-question" id="q-trap2"></div>
+      <div class="quiz-question" id="q-trap3"></div>
+    </div>
+
+    <div class="reflection-box mt-3">
+      <h4>🪞 Quick Reflection</h4>
+      <p class="text-secondary mb-1" style="font-size:0.9rem;">Which review topic felt most rusty? What would you want to double-check before starting a real case?</p>
+      <textarea class="reflection-input" id="reflection-review" placeholder="Type your reflection here..."></textarea>
+    </div>
+
+    <div style="text-align: center; margin-top: 32px;">
+      <button class="btn btn-primary btn-lg" onclick="goToSection('case1')">
+        Proceed to Case 1 →
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 3: CASE 1 ============ -->
+<section id="sec-case1">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <h2>Case Investigation: Maria Santos</h2>
+      <p class="section-subtitle">Guided Investigation — Office Visit with Evaluation & Management</p>
+      <span class="badge badge-green">Guided</span>
+    </div>
+
+    <!-- Evidence Drawers -->
+    <div class="evidence-drawer open" id="c1-patient">
+      <div class="evidence-header" onclick="toggleEvidence(this)">
+        <span>👤 Patient & Insurance Information</span>
+        <span class="accordion-arrow" style="transform: rotate(180deg);">▼</span>
+      </div>
+      <div class="evidence-body" style="max-height: 2000px; padding: 18px;">
+        <div class="form-row">
+          <div><strong>Patient:</strong> Maria Santos</div>
+          <div><strong>DOB:</strong> 03/15/1985</div>
+          <div><strong>Gender:</strong> Female</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Address:</strong> 482 Oak Lane, Springfield, IL 62704</div>
+          <div><strong>Phone:</strong> (217) 555-0193</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Insurance:</strong> Blue Cross Blue Shield of Illinois</div>
+          <div><strong>Plan Type:</strong> PPO</div>
+          <div><strong>Member ID:</strong> XBJ882041567</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Group #:</strong> GRP-44210</div>
+          <div><strong>Policyholder:</strong> Maria Santos (Self)</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Copay:</strong> $30 Specialist / $20 PCP</div>
+          <div><strong>Authorization Required:</strong> For imaging and procedures over $500</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="evidence-drawer" id="c1-encounter">
+      <div class="evidence-header" onclick="toggleEvidence(this)">
+        <span>🏥 Encounter Details</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="evidence-body">
+        <div class="form-row">
+          <div><strong>Date of Service:</strong> 03/10/2025</div>
+          <div><strong>Rendering Provider:</strong> Dr. James Whitfield, MD</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>NPI:</strong> 1234567890</div>
+          <div><strong>Taxonomy:</strong> 207R00000X (Internal Medicine)</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Practice:</strong> Springfield Internal Medicine Associates</div>
+          <div><strong>Practice NPI:</strong> 1987654321</div>
+          <div><strong>Tax ID:</strong> 37-1234567</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Setting:</strong> Provider's office, established patient visit</div>
+          <div><strong>Referral:</strong> None needed (PCP visit, PPO plan)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="evidence-drawer" id="c1-soap">
+      <div class="evidence-header" onclick="toggleEvidence(this)">
+        <span>📋 Clinical Documentation (SOAP Note)</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="evidence-body">
+        <div class="soap-panel">
+          <div class="soap-section">
+            <div class="soap-label">S — Subjective</div>
+            <p>Patient is a 39-year-old female returning for follow-up. She was last seen 3 months ago for a routine BP check. Today she reports feeling "run down" for the past 3 weeks and mentions waking up multiple times at night to urinate (3-4 times). She also notes increased thirst, which she attributes to starting a new exercise program. She has been taking her lisinopril 10mg daily as prescribed. She denies chest pain, shortness of breath, headaches, or visual changes. She has not been checking blood sugars at home. Family history includes her mother and maternal grandmother both treated for a chronic metabolic condition. She works as an office manager and describes high daily stress. She denies tobacco use and reports occasional social alcohol only.</p>
+          </div>
+          <div class="soap-section">
+            <div class="soap-label">O — Objective</div>
+            <p>Vitals: BP 138/86, HR 78, Temp 98.4°F, Wt 182 lbs, Ht 5'4", BMI 31.2<br>
+            General: Well-appearing, no acute distress, pleasant and cooperative<br>
+            HEENT: Unremarkable, mucous membranes moist<br>
+            Cardiovascular: RRR, no murmurs, gallops, or rubs<br>
+            Lungs: CTA bilaterally, no wheezes or crackles<br>
+            Abdomen: Soft, non-tender, no organomegaly<br>
+            Extremities: No edema, pulses intact bilaterally<br>
+            Skin: Darkened, velvety patches noted at posterior neck — consistent with acanthosis nigricans<br>
+            Labs ordered today: Fasting glucose, HbA1c, CMP, lipid panel<br>
+            Point-of-care glucose: 210 mg/dL (non-fasting)</p>
+          </div>
+          <div class="soap-section">
+            <div class="soap-label">A — Assessment</div>
+            <p>1. Essential hypertension — currently not at goal, continue current medication and recheck in 4 weeks<br>
+            2. Abnormal glucose elevation with classic symptoms and skin findings — labs pending to confirm or rule out underlying etiology; will await HbA1c before initiating pharmacologic therapy<br>
+            3. Obesity, BMI 31.2 — counseled on dietary modifications</p>
+          </div>
+          <div class="soap-section">
+            <div class="soap-label">P — Plan</div>
+            <p>1. Continue lisinopril 10mg daily. Lifestyle modifications discussed including sodium reduction.<br>
+            2. Fasting glucose and HbA1c ordered. If labs confirm a metabolic diagnosis, will initiate metformin at next visit. Referred to diabetes education program as a precaution.<br>
+            3. Nutritional counseling discussed. Handout provided on DASH diet and portion control. Encouraged 150 min/week moderate exercise.<br>
+            4. Comprehensive history, exam, and moderate complexity MDM performed for this established patient visit.<br>
+            5. Follow up in 2 weeks for lab review and reassessment.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Case 1 Questions -->
+    <div class="glass mt-3">
+      <h3 class="text-cyan mb-2">Step 1: Identify the Diagnoses</h3>
+      <p class="text-secondary mb-2">Based on the SOAP note, which diagnoses should be reported on this claim? Select all that apply.</p>
+      <div id="c1-dx-options"></div>
+      <div id="c1-dx-feedback" class="quiz-feedback"></div>
+      <button class="btn btn-primary btn-sm mt-2" id="c1-dx-check" onclick="checkCase1Dx()">Check Selection</button>
+    </div>
+
+    <div class="quiz-question mt-2" id="q-c1-pos"></div>
+    <div class="quiz-question mt-2" id="q-c1-cpt"></div>
+
+    <!-- CMS-1500 Mini Form for Case 1 -->
+    <div class="glass mt-3" id="c1-form-section">
+      <h3 class="text-cyan mb-2">Step 4: Complete the Claim Form Fields</h3>
+      <p class="text-secondary mb-2">Based on your investigation, fill in the correct information for each CMS-1500 field below.</p>
+      
+      <div class="cms-form-area">
+        <h4 style="color: var(--accent-cyan); margin-bottom: 16px;">Patient & Insurance Fields</h4>
+        <div class="form-row">
+          <div class="form-field" id="c1f-insname">
+            <label class="form-label">Box 1a: Insured's ID Number</label>
+            <input class="form-input" id="c1f-insid" placeholder="Enter member ID">
+          </div>
+          <div class="form-field" id="c1f-patname">
+            <label class="form-label">Box 2: Patient Name (Last, First)</label>
+            <input class="form-input" id="c1f-pname" placeholder="Last, First">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Box 3: Patient DOB</label>
+            <input class="form-input" id="c1f-dob" placeholder="MM/DD/YYYY">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Box 6: Patient Relationship to Insured</label>
+            <select class="form-select" id="c1f-rel">
+              <option value="">Select...</option>
+              <option value="self">Self</option>
+              <option value="spouse">Spouse</option>
+              <option value="child">Child</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <h4 style="color: var(--accent-amber); margin-top: 24px; margin-bottom: 16px;">Service Line</h4>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Box 24A: Date of Service</label>
+            <input class="form-input" id="c1f-dos" placeholder="MM/DD/YYYY">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Box 24B: Place of Service</label>
+            <select class="form-select" id="c1f-pos">
+              <option value="">Select POS code...</option>
+              <option value="11">11 — Office</option>
+              <option value="21">21 — Inpatient Hospital</option>
+              <option value="22">22 — Outpatient Hospital</option>
+              <option value="23">23 — Emergency Room</option>
+              <option value="81">81 — Independent Lab</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Box 24D: CPT Code</label>
+            <input class="form-input" id="c1f-cpt" placeholder="Enter CPT code">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Box 24E: Diagnosis Pointer</label>
+            <input class="form-input" id="c1f-dxptr" placeholder="e.g., A, B, C">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Box 21: ICD-10 Code A (Primary)</label>
+            <input class="form-input" id="c1f-icd1" placeholder="e.g., I10">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Box 21: ICD-10 Code B</label>
+            <input class="form-input" id="c1f-icd2" placeholder="e.g., R73.09">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Box 21: ICD-10 Code C</label>
+            <input class="form-input" id="c1f-icd3" placeholder="e.g., E66.01">
+          </div>
+        </div>
+
+        <h4 style="color: var(--accent-purple); margin-top: 24px; margin-bottom: 16px;">Provider Information</h4>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Box 24J: Rendering Provider NPI</label>
+            <input class="form-input" id="c1f-npi" placeholder="10-digit NPI">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Box 33a: Billing Provider NPI</label>
+            <input class="form-input" id="c1f-bnpi" placeholder="10-digit NPI">
+          </div>
+        </div>
+      </div>
+
+      <div id="c1-form-feedback" class="quiz-feedback mt-2"></div>
+      <div class="flex gap-1 mt-2">
+        <button class="btn btn-primary" onclick="checkCase1Form()">Submit Claim Fields</button>
+        <button class="btn btn-secondary" onclick="resetCase1Form()">Reset Form</button>
+      </div>
+      <div class="attempts-indicator mt-1" id="c1-form-attempts">
+        <span>Attempts:</span>
+        <span class="attempt-dot" id="c1fa1"></span>
+        <span class="attempt-dot" id="c1fa2"></span>
+        <span class="attempt-dot" id="c1fa3"></span>
+      </div>
+    </div>
+
+    <div class="reflection-box mt-3">
+      <h4>🪞 Case 1 Reflection</h4>
+      <p class="text-secondary mb-1" style="font-size:0.9rem;">What clue from the SOAP note was most important for identifying the diagnoses? What would you double-check before submitting this claim in a real office?</p>
+      <textarea class="reflection-input" id="reflection-case1" placeholder="Type your reflection here..."></textarea>
+    </div>
+
+    <div style="text-align: center; margin-top: 32px;">
+      <button class="btn btn-primary btn-lg" onclick="goToSection('case2')">
+        Proceed to Case 2 →
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 4: CASE 2 ============ -->
+<section id="sec-case2">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <h2>Case Investigation: Robert Chen</h2>
+      <p class="section-subtitle">Supported Investigation — Outpatient Procedure with Complications</p>
+      <span class="badge badge-amber">Supported</span>
+    </div>
+
+    <div class="evidence-drawer open">
+      <div class="evidence-header" onclick="toggleEvidence(this)">
+        <span>👤 Patient & Insurance Information</span>
+        <span class="accordion-arrow" style="transform: rotate(180deg);">▼</span>
+      </div>
+      <div class="evidence-body" style="max-height: 2000px; padding: 18px;">
+        <div class="form-row">
+          <div><strong>Patient:</strong> Robert Chen</div>
+          <div><strong>DOB:</strong> 11/22/1958</div>
+          <div><strong>Gender:</strong> Male</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Insurance:</strong> Aetna</div>
+          <div><strong>Plan Type:</strong> HMO</div>
+          <div><strong>Member ID:</strong> W449873210</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Group #:</strong> HMO-88432</div>
+          <div><strong>Policyholder:</strong> Robert Chen (Self)</div>
+          <div><strong>PCP:</strong> Dr. Linda Tran, MD</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Referral Status:</strong> Referral on file from PCP for gastroenterology consult — <em>dated 01/15/2025, valid 90 days</em></div>
+          <div><strong>Authorization:</strong> Prior auth obtained for diagnostic colonoscopy — Auth# PA-2025-07821</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="evidence-drawer">
+      <div class="evidence-header" onclick="toggleEvidence(this)">
+        <span>🏥 Encounter Details</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="evidence-body">
+        <div class="form-row">
+          <div><strong>Date of Service:</strong> 02/28/2025</div>
+          <div><strong>Rendering Provider:</strong> Dr. Amit Patel, MD (Gastroenterology)</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>NPI:</strong> 1122334455</div>
+          <div><strong>Setting:</strong> Ambulatory Surgery Center (ASC)</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Facility:</strong> Springfield Endoscopy Center</div>
+          <div><strong>Facility NPI:</strong> 5566778899</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Referring Provider:</strong> Dr. Linda Tran, MD</div>
+          <div><strong>Referring NPI:</strong> 9988776655</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="evidence-drawer">
+      <div class="evidence-header" onclick="toggleEvidence(this)">
+        <span>📋 Clinical Documentation (Procedure Note)</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="evidence-body">
+        <div class="soap-panel">
+          <div class="soap-section">
+            <div class="soap-label">Indication</div>
+            <p>66-year-old male with history of GERD and diverticulosis referred for scheduled colonoscopy. Patient reports a gradual change in stool caliber over approximately 2 months. He mentions one episode of bright red blood on toilet tissue about 3 weeks ago, which he attributes to hemorrhoids. He has no unintentional weight loss, abdominal pain, or appetite changes. He takes omeprazole 20mg daily and a daily baby aspirin. Father was diagnosed with a GI malignancy at age 58. Patient had a normal screening colonoscopy 8 years ago.</p>
+          </div>
+          <div class="soap-section">
+            <div class="soap-label">Procedure</div>
+            <p>After informed consent was obtained and moderate (conscious) sedation was administered by the endoscopist, the colonoscope was inserted and advanced to the cecum. Cecal landmarks and appendiceal orifice identified. Internal hemorrhoids were noted at the anorectal junction. On withdrawal, a 1.2 cm sessile lesion was identified in the sigmoid colon and was removed using snare polypectomy technique. Specimen labeled "A" and sent to pathology. A second, smaller (0.4 cm) lesion was noted in the ascending colon and removed by cold forceps biopsy technique. Specimen labeled "B" and sent to pathology. Diverticula were observed in the descending colon — no active inflammation or bleeding. The remaining mucosa appeared grossly normal. No complications. Estimated blood loss minimal. Patient tolerated the procedure well and was taken to recovery in stable condition.</p>
+          </div>
+          <div class="soap-section">
+            <div class="soap-label">Findings</div>
+            <p>1. Sessile lesion, sigmoid colon, 1.2 cm — removed by snare (specimen A)<br>
+            2. Small lesion, ascending colon, 0.4 cm — removed by cold forceps (specimen B)<br>
+            3. Diverticulosis, descending colon — no intervention needed<br>
+            4. Internal hemorrhoids — no intervention<br>
+            5. No gross malignancy identified; final pathology pending</p>
+          </div>
+          <div class="soap-section">
+            <div class="soap-label">Assessment / Plan</div>
+            <p>Colonoscopy with removal of two lesions performed without complication. Patient to follow up in 2 weeks for pathology results. If pathology shows benign findings, repeat colonoscopy in 3 years. If high-grade dysplasia or other concerning findings, refer to colorectal surgery for further evaluation.</p>
+          </div>
+        </div>
+        <div style="background: rgba(255,64,129,0.08); border: 1px solid rgba(255,64,129,0.2); border-radius: 8px; padding: 14px; margin-top: 12px;">
+          <strong class="text-pink">⚠ Key Detail:</strong> <span class="text-secondary">The authorization was obtained for a <em>diagnostic colonoscopy</em>. However, during the procedure, therapeutic removal of lesions was performed. Consider what this means for the claim.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Case 2 Questions -->
+    <div class="quiz-question mt-3" id="q-c2-auth"></div>
+    <div class="quiz-question mt-2" id="q-c2-pos"></div>
+    <div class="quiz-question mt-2" id="q-c2-cpt"></div>
+    <div class="quiz-question mt-2" id="q-c2-mod"></div>
+    <div class="quiz-question mt-2" id="q-c2-dx"></div>
+
+    <div class="reflection-box mt-3">
+      <h4>🪞 Case 2 Reflection</h4>
+      <p class="text-secondary mb-1" style="font-size:0.9rem;">What was the trickiest part of this case? How did the authorization vs. actual procedure create a billing challenge?</p>
+      <textarea class="reflection-input" id="reflection-case2" placeholder="Type your reflection here..."></textarea>
+    </div>
+
+    <div style="text-align: center; margin-top: 32px;">
+      <button class="btn btn-primary btn-lg" onclick="goToSection('case3')">
+        Proceed to Case 3 →
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 5: CASE 3 ============ -->
+<section id="sec-case3">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <h2>Case Investigation: Tamika Williams</h2>
+      <p class="section-subtitle">Independent Investigation — Complex Claim with Multiple Issues</p>
+      <span class="badge badge-pink">Independent</span>
+    </div>
+
+    <div class="evidence-drawer open">
+      <div class="evidence-header" onclick="toggleEvidence(this)">
+        <span>👤 Patient & Insurance Information</span>
+        <span class="accordion-arrow" style="transform: rotate(180deg);">▼</span>
+      </div>
+      <div class="evidence-body" style="max-height: 2000px; padding: 18px;">
+        <div class="form-row">
+          <div><strong>Patient:</strong> Tamika Williams</div>
+          <div><strong>DOB:</strong> 07/04/1992</div>
+          <div><strong>Gender:</strong> Female</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Insurance:</strong> UnitedHealthcare</div>
+          <div><strong>Plan Type:</strong> EPO</div>
+          <div><strong>Member ID:</strong> UHC-331X8847</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Group #:</strong> EPO-20135</div>
+          <div><strong>Policyholder:</strong> David Williams (Spouse)</div>
+          <div><strong>Subscriber DOB:</strong> 02/18/1990</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Network Note:</strong> The patient's EPO requires all services from in-network providers. Dr. Kwame Asante is listed as <strong>out-of-network</strong> with UHC.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="evidence-drawer">
+      <div class="evidence-header" onclick="toggleEvidence(this)">
+        <span>🏥 Encounter Details</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="evidence-body">
+        <div class="form-row">
+          <div><strong>Date of Service:</strong> 04/02/2025</div>
+          <div><strong>Rendering Provider:</strong> Dr. Kwame Asante, DO (Orthopedics)</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>NPI:</strong> 3344556677</div>
+          <div><strong>Setting:</strong> Outpatient hospital clinic</div>
+        </div>
+        <div class="form-row mt-1">
+          <div><strong>Referring Provider:</strong> None documented</div>
+          <div><strong>Authorization:</strong> None documented</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="evidence-drawer">
+      <div class="evidence-header" onclick="toggleEvidence(this)">
+        <span>📋 Clinical Documentation (SOAP Note)</span>
+        <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="evidence-body">
+        <div class="soap-panel">
+          <div class="soap-section">
+            <div class="soap-label">S — Subjective</div>
+            <p>32-year-old female presents with right knee pain following a fall during a recreational soccer game 5 days ago. She reports immediate swelling after the injury and difficulty bearing weight since. She describes a "popping" sensation at the time of the fall and a feeling of the knee "giving way" when she tries to walk. She took ibuprofen 400mg TID with partial relief of pain but no improvement in stability. She visited the ER the evening of the injury — X-rays of the right knee were negative for fracture, and she was discharged with instructions to follow up with orthopedics. She has no prior knee surgeries or injuries. She exercises regularly and plays recreational soccer twice per week. She also notes mild bruising along the lateral aspect of the knee.</p>
+          </div>
+          <div class="soap-section">
+            <div class="soap-label">O — Objective</div>
+            <p>Right knee: Moderate effusion present. Positive Lachman test with soft endpoint. Positive anterior drawer sign. McMurray test equivocal — mild medial joint line tenderness on rotational stress. ROM 10-100 degrees, limited by pain and guarding. No varus/valgus laxity. Mild ecchymosis along lateral joint line.<br>
+            Left knee: Normal exam for comparison, full ROM, stable to stress testing.<br>
+            Gait: Antalgic, favoring right lower extremity. Using no assistive device on arrival.<br>
+            Neurovascular: Intact distally. Dorsalis pedis and posterior tibial pulses 2+ bilaterally. Sensation intact in all distributions.</p>
+          </div>
+          <div class="soap-section">
+            <div class="soap-label">A — Assessment</div>
+            <p>1. Right knee internal derangement — clinical examination highly suggestive of anterior cruciate ligament disruption<br>
+            2. Right knee joint effusion, traumatic</p>
+          </div>
+          <div class="soap-section">
+            <div class="soap-label">P — Plan</div>
+            <p>1. MRI right knee ordered to confirm clinical suspicion and evaluate for concurrent meniscal pathology<br>
+            2. Knee immobilizer fitted and dispensed. Crutches provided for non-weight-bearing ambulation.<br>
+            3. If advanced imaging confirms ligament disruption, refer to physical therapy for pre-surgical prehabilitation program<br>
+            4. Follow up in 1 week to review imaging results and discuss surgical planning if indicated<br>
+            5. Level 4 new patient evaluation performed (detailed history, detailed examination, moderate medical decision making)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Case 3 Questions -->
+    <div class="quiz-question mt-3" id="q-c3-redflag"></div>
+    <div class="quiz-question mt-2" id="q-c3-pos"></div>
+    <div class="quiz-question mt-2" id="q-c3-cpt"></div>
+    <div class="quiz-question mt-2" id="q-c3-dx"></div>
+    <div class="quiz-question mt-2" id="q-c3-claim"></div>
+
+    <div class="reflection-box mt-3">
+      <h4>🪞 Case 3 Reflection</h4>
+      <p class="text-secondary mb-1" style="font-size:0.9rem;">This case had multiple issues beyond coding. What non-clinical factors would prevent this claim from being paid? What would you fix before submitting?</p>
+      <textarea class="reflection-input" id="reflection-case3" placeholder="Type your reflection here..."></textarea>
+    </div>
+
+    <div style="text-align: center; margin-top: 32px;">
+      <button class="btn btn-primary btn-lg" onclick="goToSection('codehunt')">
+        Proceed to Code Hunt →
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 6: CODE HUNT ============ -->
+<section id="sec-codehunt">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <h2>Code Hunt Lab</h2>
+      <p class="section-subtitle">Navigate the coding system to find the precise code that matches the documentation</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('codehunt', 'icd-hunt')">ICD-10-CM Hunt</button>
+      <button class="tab-btn" onclick="switchTab('codehunt', 'cpt-hunt')">CPT Hunt</button>
+      <button class="tab-btn" onclick="switchTab('codehunt', 'mod-hunt')">Modifier Decision</button>
+    </div>
+
+    <!-- ICD Hunt -->
+    <div id="codehunt-icd-hunt" class="tab-content active">
+      <div class="glass mb-3">
+        <h3 class="text-amber mb-2">ICD-10-CM Code Hunt</h3>
+        <p class="text-secondary mb-2">A 45-year-old male presents to his PCP with a 5-day history of productive cough with yellowish sputum, low-grade fever (100.2°F), and scattered wheezing on auscultation. He is a former smoker (quit 6 years ago) and has a history of seasonal allergies. He mentions he had a cold about 10 days ago that seemed to improve, then worsened. Chest X-ray obtained and negative for infiltrate or consolidation. Rapid strep and flu tests both negative. The provider's assessment states: "Acute bronchitis, likely viral etiology — supportive care recommended."</p>
+        <p class="text-secondary mb-1"><strong>Your task:</strong> Navigate through the code categories to find the most specific, accurate ICD-10-CM code.</p>
+      </div>
+
+      <div id="icd-hunt-step1" class="glass mb-2">
+        <h4 class="text-cyan mb-2">Step 1: Which chapter/category?</h4>
+        <p class="text-secondary mb-2">In the ICD-10-CM Alphabetic Index, you look up "Bronchitis, acute." This leads you to category J20. Now, which specific code?</p>
+        <div id="icd-hunt-options"></div>
+        <div id="icd-hunt-feedback" class="quiz-feedback"></div>
+      </div>
+    </div>
+
+    <!-- CPT Hunt -->
+    <div id="codehunt-cpt-hunt" class="tab-content">
+      <div class="glass mb-3">
+        <h3 class="text-amber mb-2">CPT Code Hunt</h3>
+        <p class="text-secondary mb-2">A dermatologist evaluates a 52-year-old female with a 0.6 cm raised, flesh-colored lesion on her upper back that has been present for several years but recently became irritated by her bra strap. The provider performs a shave removal under local anesthesia (1% lidocaine). Hemostasis achieved with chemical cautery. No sutures required. The specimen is sent to pathology and the site is dressed with a bandage.</p>
+        <p class="text-secondary mb-1"><strong>Your task:</strong> Find the correct CPT code for this procedure.</p>
+      </div>
+
+      <div class="glass mb-2">
+        <h4 class="text-cyan mb-2">Navigate to the right code</h4>
+        <p class="text-secondary mb-2">You look in the CPT Index under "Shave removal" or "Skin, shaving." This leads you to the 11300 series. Select the code that matches the site and size.</p>
+        <div id="cpt-hunt-options"></div>
+        <div id="cpt-hunt-feedback" class="quiz-feedback"></div>
+      </div>
+    </div>
+
+    <!-- Modifier Decision -->
+    <div id="codehunt-mod-hunt" class="tab-content">
+      <div class="glass mb-3">
+        <h3 class="text-amber mb-2">Modifier Decision Lab</h3>
+        <p class="text-secondary mb-2">For each scenario, determine which modifier (if any) should be appended to the CPT code.</p>
+      </div>
+      <div class="quiz-question" id="q-mod-s1"></div>
+      <div class="quiz-question" id="q-mod-s2"></div>
+    </div>
+
+    <div class="reflection-box mt-3">
+      <h4>🪞 Code Hunt Reflection</h4>
+      <p class="text-secondary mb-1" style="font-size:0.9rem;">What strategy helped you narrow down the correct code? What made the distractors tempting?</p>
+      <textarea class="reflection-input" id="reflection-codehunt" placeholder="Type your reflection here..."></textarea>
+    </div>
+
+    <div style="text-align: center; margin-top: 32px;">
+      <button class="btn btn-primary btn-lg" onclick="goToSection('decisions')">
+        Proceed to Decision Zone →
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 7: DECISION ZONE ============ -->
+<section id="sec-decisions">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <h2>Decision Zone: Claim Outcomes</h2>
+      <p class="section-subtitle">Determine the fate of each claim — will it survive or fail?</p>
+    </div>
+
+    <div class="glass mb-3">
+      <p class="text-secondary">For each scenario, decide: will the claim be <strong class="text-green">paid as submitted</strong>, <strong class="text-amber">rejected (never processed)</strong>, <strong class="text-pink">denied (processed but payment refused)</strong>, or <strong class="text-purple">pended for additional review</strong>? Justify your reasoning.</p>
+    </div>
+
+    <div class="quiz-question" id="q-dec1"></div>
+    <div class="quiz-question" id="q-dec2"></div>
+    <div class="quiz-question" id="q-dec3"></div>
+    <div class="quiz-question" id="q-dec4"></div>
+    <div class="quiz-question" id="q-dec5"></div>
+
+    <div class="reflection-box mt-3">
+      <h4>🪞 Decision Zone Reflection</h4>
+      <p class="text-secondary mb-1" style="font-size:0.9rem;">Which decision was hardest? What's the clearest way you'd explain the difference between a rejection and a denial to a new coworker?</p>
+      <textarea class="reflection-input" id="reflection-decisions" placeholder="Type your reflection here..."></textarea>
+    </div>
+
+    <div style="text-align: center; margin-top: 32px;">
+      <button class="btn btn-primary btn-lg" onclick="goToSection('summary')">
+        Generate My Summary →
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 8: SUMMARY ============ -->
+<section id="sec-summary">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">7</div>
+      <h2>Performance Summary</h2>
+      <p class="section-subtitle">Review your performance and generate your submission</p>
+    </div>
+
+    <div class="glass mb-3">
+      <h3 class="text-cyan mb-2">Your Information</h3>
+      <div class="form-row">
+        <div class="form-field">
+          <label class="form-label">Your Name</label>
+          <input class="form-input" id="studentName" placeholder="Enter your full name">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Date</label>
+          <input class="form-input" id="summaryDate" type="date">
+        </div>
+      </div>
+      <button class="btn btn-primary mt-2" onclick="generateSummary()">Generate Summary Report</button>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardArea" class="hidden">
+      <div class="card-grid">
+        <div class="card" style="border-top: 3px solid var(--accent-cyan);">
+          <h4 class="text-cyan">Overall Score</h4>
+          <div style="font-size: 2.5rem; font-weight: 700; margin: 8px 0;" id="dashScore">0%</div>
+          <p class="text-secondary" style="font-size: 0.85rem;" id="dashScoreDetail"></p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-green);">
+          <h4 class="text-green">First-Try Accuracy</h4>
+          <div style="font-size: 2.5rem; font-weight: 700; margin: 8px 0;" id="dashFirstTry">0%</div>
+          <p class="text-secondary" style="font-size: 0.85rem;">Questions answered correctly on the first attempt</p>
+        </div>
+        <div class="card" style="border-top: 3px solid var(--accent-purple);">
+          <h4 class="text-purple">Revision Resilience</h4>
+          <div style="font-size: 2.5rem; font-weight: 700; margin: 8px 0;" id="dashResilience">—</div>
+          <p class="text-secondary" style="font-size: 0.85rem;">How well you recovered after initial errors</p>
+        </div>
+      </div>
+
+      <div class="glass mt-3">
+        <h3 class="text-cyan mb-2">Skill Breakdown</h3>
+        <div id="skillMeters"></div>
+      </div>
+
+      <div class="glass mt-3">
+        <h3 class="text-purple mb-2">📋 Your Summary Report</h3>
+        <p class="text-secondary mb-2">Copy this text and paste it into Amplify as your submission.</p>
+        <div class="summary-output" id="summaryOutput"></div>
+        <button class="btn btn-success btn-lg mt-2 w-full" onclick="copySummary()" id="copyBtn">
+          📋 Copy Summary to Clipboard
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<div class="footer">
+  <p class="footer-credit">Curriculum Design & Instructional Experience by Hilary Homaii</p>
+  <p style="margin-top: 4px;">All rights reserved.</p>
+</div>
+
+<!-- ============ STICKY NAV ============ -->
+<div class="sticky-actions" id="stickyActions" style="display: none;">
+  <button class="sticky-btn claim-btn" title="Back to Case" onclick="scrollToForm()">📋</button>
+  <button class="sticky-btn evidence-btn" title="View Evidence" onclick="scrollToEvidence()">🔍</button>
+</div>
+
+<!-- ============ JAVASCRIPT ============ -->
+<script>
+// ==========================================
+// GLOBAL STATE
+// ==========================================
+const state = {
+  currentSection: 'welcome',
+  soundEnabled: false,
+  scores: {},
+  reflections: {},
+  formAttempts: {},
+  sectionsVisited: new Set(['welcome']),
+  totalMaxPoints: 0,
+  totalEarned: 0
+};
+
+const SECTIONS = ['welcome','review','case1','case2','case3','codehunt','decisions','summary'];
+
+// ==========================================
+// AUDIO
+// ==========================================
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playTone(freq, duration, type='sine') {
+  if (!state.soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = 0.1;
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+function playCorrect() { playTone(523, 0.15); setTimeout(() => playTone(659, 0.15), 100); setTimeout(() => playTone(784, 0.2), 200); }
+function playWrong() { playTone(200, 0.3, 'sawtooth'); }
+function playComplete() { playTone(523, 0.1); setTimeout(() => playTone(659, 0.1), 80); setTimeout(() => playTone(784, 0.1), 160); setTimeout(() => playTone(1047, 0.3), 240); }
+
+function toggleSound() {
+  state.soundEnabled = !state.soundEnabled;
+  const btn = document.getElementById('soundToggle');
+  btn.textContent = state.soundEnabled ? '🔊 Sound' : '🔇 Sound';
+  btn.classList.toggle('on', state.soundEnabled);
+  if (state.soundEnabled) playTone(440, 0.1);
+}
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+function goToSection(name) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  const sec = document.getElementById('sec-' + name);
+  if (sec) sec.classList.add('active');
+  state.currentSection = name;
+  state.sectionsVisited.add(name);
+
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => {
+    if (l.getAttribute('onclick')?.includes(name)) l.classList.add('active');
+  });
+
+  const stickyEl = document.getElementById('stickyActions');
+  stickyEl.style.display = ['case1','case2','case3'].includes(name) ? 'flex' : 'none';
+
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (name === 'summary') {
+    document.getElementById('summaryDate').value = new Date().toISOString().split('T')[0];
+  }
+}
+
+function updateProgress() {
+  const idx = SECTIONS.indexOf(state.currentSection);
+  const pct = ((idx + 1) / SECTIONS.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function scrollToForm() {
+  const sec = state.currentSection;
+  const el = document.getElementById(sec === 'case1' ? 'c1-form-section' : (sec + '-form'));
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function scrollToEvidence() {
+  window.scrollTo({ top: 200, behavior: 'smooth' });
+}
+
+// ==========================================
+// ACCORDION & TABS & EVIDENCE
+// ==========================================
+function toggleAccordion(header) {
+  header.parentElement.classList.toggle('open');
+}
+function toggleEvidence(header) {
+  const drawer = header.parentElement;
+  drawer.classList.toggle('open');
+  const arrow = header.querySelector('.accordion-arrow');
+  if (drawer.classList.contains('open')) {
+    arrow.style.transform = 'rotate(180deg)';
+  } else {
+    arrow.style.transform = 'rotate(0deg)';
+  }
+}
+function switchTab(group, tabId) {
+  document.querySelectorAll(`[id^="${group}-"]`).forEach(tc => tc.classList.remove('active'));
+  const target = document.getElementById(group + '-' + tabId);
+  if (target) target.classList.add('active');
+  event.target.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ==========================================
+// SCORING
+// ==========================================
+function recordScore(qId, maxPts, attempts, correct) {
+  const pts = correct ? (attempts === 1 ? maxPts : attempts === 2 ? Math.ceil(maxPts * 0.7) : Math.ceil(maxPts * 0.4)) : 0;
+  state.scores[qId] = { points: pts, maxPoints: maxPts, attempts, correct };
+  updateScoreDisplay();
+}
+
+function updateScoreDisplay() {
+  let total = 0, max = 0;
+  Object.values(state.scores).forEach(s => { total += s.points; max += s.maxPoints; });
+  state.totalEarned = total;
+  state.totalMaxPoints = max;
+  document.getElementById('totalScore').textContent = total;
+  document.getElementById('maxScore').textContent = max;
+}
+
+// ==========================================
+// QUIZ ENGINE (with randomization)
+// ==========================================
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const quizState = {};
+
+function createQuiz(containerId, qData) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const shuffled = shuffleArray(qData.options.map((o, i) => ({ ...o, origIdx: i })));
+  const correctIdx = shuffled.findIndex(o => o.correct);
+
+  quizState[qData.id] = { attempts: 0, answered: false, correctIdx, shuffled, data: qData };
+
+  const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+  let html = `<h4>${qData.question}</h4>`;
+  if (qData.context) html += `<p class="text-secondary mb-2" style="font-size:0.9rem;">${qData.context}</p>`;
+  html += `<div class="quiz-options" id="opts-${qData.id}">`;
+  shuffled.forEach((opt, i) => {
+    html += `<div class="quiz-option" id="opt-${qData.id}-${i}" onclick="selectQuizOption('${qData.id}', ${i})">
+      <span class="quiz-option-letter">${letters[i]}</span>
+      <span>${opt.text}</span>
+    </div>`;
+  });
+  html += `</div>`;
+  html += `<div class="quiz-feedback" id="fb-${qData.id}"></div>`;
+  html += `<div class="attempts-indicator" id="att-${qData.id}">
+    <span>Attempts:</span>
+    <span class="attempt-dot" id="ad-${qData.id}-0"></span>
+    <span class="attempt-dot" id="ad-${qData.id}-1"></span>
+    <span class="attempt-dot" id="ad-${qData.id}-2"></span>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+function selectQuizOption(qId, optIdx) {
+  const qs = quizState[qId];
+  if (!qs || qs.answered) return;
+
+  qs.attempts++;
+  const isCorrect = optIdx === qs.correctIdx;
+  const optEl = document.getElementById(`opt-${qId}-${optIdx}`);
+  const fbEl = document.getElementById(`fb-${qId}`);
+
+  const dotEl = document.getElementById(`ad-${qId}-${qs.attempts - 1}`);
+  if (dotEl) dotEl.classList.add(isCorrect ? 'success' : 'used');
+
+  if (isCorrect) {
+    optEl.classList.add('correct');
+    qs.answered = true;
+    const fb = qs.shuffled[optIdx].feedback || 'Correct!';
+    fbEl.className = 'quiz-feedback show correct-fb';
+    fbEl.innerHTML = `✓ ${fb}`;
+    recordScore(qId, qs.data.points || 3, qs.attempts, true);
+    disableOptions(qId);
+    playCorrect();
+  } else {
+    optEl.classList.add('incorrect');
+    optEl.classList.add('disabled');
+    playWrong();
+
+    if (qs.attempts >= 3) {
+      qs.answered = true;
+      const correctEl = document.getElementById(`opt-${qId}-${qs.correctIdx}`);
+      correctEl.classList.add('correct');
+      fbEl.className = 'quiz-feedback show reveal';
+      fbEl.innerHTML = `${qs.data.reveal || qs.shuffled[qs.correctIdx].feedback || 'The correct answer has been highlighted.'}`;
+      recordScore(qId, qs.data.points || 3, 3, false);
+      disableOptions(qId);
+    } else {
+      const hint = qs.data.hints?.[qs.attempts - 1] || 'Review the documentation and try again.';
+      fbEl.className = 'quiz-feedback show hint';
+      fbEl.innerHTML = `💡 ${hint}`;
+    }
+  }
+}
+
+function disableOptions(qId) {
+  const opts = document.querySelectorAll(`[id^="opt-${qId}-"]`);
+  opts.forEach(o => o.classList.add('disabled'));
+}
+
+// ==========================================
+// CODE HUNT ENGINE
+// ==========================================
+const codeHuntState = {};
+
+function createCodeHunt(containerId, data) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const shuffled = shuffleArray(data.options.map((o, i) => ({ ...o, origIdx: i })));
+  const correctIdx = shuffled.findIndex(o => o.correct);
+  codeHuntState[data.id] = { attempts: 0, answered: false, correctIdx, shuffled, data };
+
+  let html = '';
+  shuffled.forEach((opt, i) => {
+    html += `<div class="code-option" id="ch-${data.id}-${i}" onclick="selectCodeHunt('${data.id}', ${i})">
+      <span class="code-id">${opt.code}</span>
+      <span class="code-desc">${opt.desc}</span>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function selectCodeHunt(id, idx) {
+  const cs = codeHuntState[id];
+  if (!cs || cs.answered) return;
+  cs.attempts++;
+  const isCorrect = idx === cs.correctIdx;
+  const el = document.getElementById(`ch-${id}-${idx}`);
+
+  let feedbackEl = document.getElementById(id + '-feedback');
+  if (!feedbackEl) {
+    feedbackEl = document.createElement('div');
+    feedbackEl.className = 'quiz-feedback';
+    feedbackEl.id = id + '-feedback';
+    el.parentElement.after(feedbackEl);
+  }
+
+  if (isCorrect) {
+    el.style.borderColor = 'var(--accent-green)';
+    el.style.background = 'rgba(105,240,174,0.1)';
+    cs.answered = true;
+    feedbackEl.className = 'quiz-feedback show correct-fb';
+    feedbackEl.innerHTML = `✓ ${cs.data.reveal || 'Correct!'}`;
+    recordScore(id, cs.data.points || 3, cs.attempts, true);
+    playCorrect();
+    el.parentElement.querySelectorAll('.code-option').forEach(o => o.style.pointerEvents = 'none');
+  } else {
+    el.style.borderColor = 'var(--accent-red)';
+    el.style.background = 'rgba(255,82,82,0.05)';
+    el.style.pointerEvents = 'none';
+    playWrong();
+    if (cs.attempts >= 3) {
+      cs.answered = true;
+      const correctEl = document.getElementById(`ch-${id}-${cs.correctIdx}`);
+      correctEl.style.borderColor = 'var(--accent-green)';
+      correctEl.style.background = 'rgba(105,240,174,0.1)';
+      feedbackEl.className = 'quiz-feedback show reveal';
+      feedbackEl.innerHTML = cs.data.reveal || 'The correct code has been highlighted.';
+      recordScore(id, cs.data.points || 3, 3, false);
+      el.parentElement.querySelectorAll('.code-option').forEach(o => o.style.pointerEvents = 'none');
+    } else {
+      const hint = cs.data.hints?.[cs.attempts - 1] || 'Check the specificity of the code against the documentation.';
+      feedbackEl.className = 'quiz-feedback show hint';
+      feedbackEl.innerHTML = `💡 ${hint}`;
+    }
+  }
+}
+
+// ==========================================
+// SOAP MATCH
+// ==========================================
+let soapMatchState = { selected: null, matches: {}, correct: 0 };
+
+function initSoapMatch() {
+  const left = [
+    { id: 'S', text: 'Subjective' },
+    { id: 'O', text: 'Objective' },
+    { id: 'A', text: 'Assessment' },
+    { id: 'P', text: 'Plan' }
+  ];
+  const rightItems = shuffleArray([
+    { id: 'S', text: 'Patient\'s reported symptoms, history, and complaints' },
+    { id: 'O', text: 'Provider\'s exam findings, vitals, and test results' },
+    { id: 'A', text: 'Diagnoses and clinical conclusions' },
+    { id: 'P', text: 'Treatment orders, prescriptions, referrals, and follow-up' }
+  ]);
+
+  const leftCol = document.getElementById('soapMatchLeft');
+  const rightCol = document.getElementById('soapMatchRight');
+
+  leftCol.innerHTML = '<p style="font-size:0.8rem; color: var(--text-dim); margin-bottom:8px;">SOAP Sections</p>';
+  rightCol.innerHTML = '<p style="font-size:0.8rem; color: var(--text-dim); margin-bottom:8px;">What It Contains</p>';
+
+  left.forEach(item => {
+    leftCol.innerHTML += `<div class="match-item" id="ml-${item.id}" onclick="selectMatch('left','${item.id}')" style="font-weight:700; color: var(--accent-cyan);">${item.text}</div>`;
+  });
+  rightItems.forEach(item => {
+    rightCol.innerHTML += `<div class="match-item" id="mr-${item.id}" onclick="selectMatch('right','${item.id}')">${item.text}</div>`;
+  });
+}
+
+function selectMatch(side, id) {
+  if (soapMatchState.matches[id]) return;
+  
+  if (side === 'left') {
+    document.querySelectorAll('[id^="ml-"]').forEach(e => e.classList.remove('selected'));
+    document.getElementById('ml-' + id).classList.add('selected');
+    soapMatchState.selected = { side: 'left', id };
+  } else {
+    if (soapMatchState.selected && soapMatchState.selected.side === 'left') {
+      const leftId = soapMatchState.selected.id;
+      const rightId = id;
+      if (leftId === rightId) {
+        document.getElementById('ml-' + leftId).classList.remove('selected');
+        document.getElementById('ml-' + leftId).classList.add('matched');
+        document.getElementById('mr-' + rightId).classList.add('matched');
+        soapMatchState.matches[leftId] = true;
+        soapMatchState.correct++;
+        playCorrect();
+        if (soapMatchState.correct === 4) {
+          recordScore('soap-match', 4, 1, true);
+          const fb = document.getElementById('soapMatchFeedback');
+          fb.className = 'quiz-feedback show correct-fb';
+          fb.innerHTML = '✓ All matches correct! You understand the structure of a SOAP note.';
+        }
+      } else {
+        playWrong();
+        document.getElementById('ml-' + leftId).classList.remove('selected');
+        const fb = document.getElementById('soapMatchFeedback');
+        fb.className = 'quiz-feedback show hint';
+        fb.innerHTML = '💡 That\'s not the right match. Think about what kind of information each section captures.';
+        setTimeout(() => { fb.classList.remove('show'); }, 2500);
+      }
+      soapMatchState.selected = null;
+    } else {
+      document.querySelectorAll('[id^="mr-"]').forEach(e => e.classList.remove('selected'));
+      document.getElementById('mr-' + id).classList.add('selected');
+      soapMatchState.selected = { side: 'right', id };
+    }
+  }
+}
+
+function checkSoapMatch() {
+  if (soapMatchState.correct < 4) {
+    const fb = document.getElementById('soapMatchFeedback');
+    fb.className = 'quiz-feedback show hint';
+    fb.innerHTML = '💡 Click a section on the left, then click its matching description on the right.';
+  }
+}
+
+// ==========================================
+// CASE 1: DIAGNOSIS MULTI-SELECT
+// ==========================================
+let c1DxAttempts = 0;
+let c1DxDone = false;
+
+function initCase1Dx() {
+  const options = shuffleArray([
+    { text: 'I10 — Essential (primary) hypertension', correct: true },
+    { text: 'R73.09 — Other abnormal glucose, not yet meeting diagnostic threshold for diabetes', correct: true },
+    { text: 'E66.01 — Morbid (severe) obesity due to excess calories, BMI 30+', correct: true },
+    { text: 'E11.9 — Type 2 diabetes mellitus without complications, confirmed diagnosis', correct: false },
+    { text: 'R63.1 — Polydipsia (excessive thirst), reported as a standalone finding', correct: false },
+    { text: 'R35.0 — Frequency of micturition (polyuria), reported as a standalone finding', correct: false }
+  ]);
+
+  const container = document.getElementById('c1-dx-options');
+  container.innerHTML = '';
+  options.forEach((opt, i) => {
+    container.innerHTML += `<div class="quiz-option" id="c1dx-${i}" data-correct="${opt.correct}" onclick="this.classList.toggle('selected'); this.querySelector('.quiz-option-letter').textContent = this.classList.contains('selected') ? '☑' : '☐';">
+      <span class="quiz-option-letter">☐</span>
+      <span>${opt.text}</span>
+    </div>`;
+  });
+}
+
+function checkCase1Dx() {
+  if (c1DxDone) return;
+  c1DxAttempts++;
+  
+  const options = document.querySelectorAll('[id^="c1dx-"]');
+  let allCorrect = true;
+  
+  options.forEach(opt => {
+    const isSelected = opt.classList.contains('selected');
+    const shouldBe = opt.dataset.correct === 'true';
+    if (isSelected !== shouldBe) allCorrect = false;
+  });
+
+  const fb = document.getElementById('c1-dx-feedback');
+
+  if (allCorrect) {
+    c1DxDone = true;
+    fb.className = 'quiz-feedback show correct-fb';
+    fb.innerHTML = '✓ Correct! The provider documents hypertension (I10), an abnormal glucose finding with labs still pending confirmation (R73.09 — not confirmed diabetes yet), and obesity with a BMI of 31.2 (E66.01). The symptoms of polyuria and polydipsia are integral to the suspected metabolic condition and should not be coded separately when a higher-level finding covers them.';
+    recordScore('c1-dx', 5, c1DxAttempts, true);
+    options.forEach(o => o.classList.add('disabled'));
+    playCorrect();
+  } else {
+    playWrong();
+    if (c1DxAttempts >= 3) {
+      c1DxDone = true;
+      fb.className = 'quiz-feedback show reveal';
+      fb.innerHTML = 'The correct diagnoses are: I10 (hypertension is documented and actively treated), R73.09 (the glucose is abnormal but lab confirmation is still pending — we cannot assign E11.9 without a confirmed diagnosis), and E66.01 (BMI 31.2 qualifies as obesity and is documented in the assessment). Symptoms like polyuria and polydipsia are integral to the suspected condition and should not be separately coded.';
+      recordScore('c1-dx', 5, 3, false);
+      options.forEach(o => {
+        if (o.dataset.correct === 'true') o.classList.add('correct');
+        o.classList.add('disabled');
+      });
+    } else if (c1DxAttempts === 1) {
+      fb.className = 'quiz-feedback show hint';
+      fb.innerHTML = '💡 Recheck: Is the metabolic condition confirmed or still suspected? Remember — you can only code confirmed diagnoses. Symptoms integral to a diagnosis should not be coded separately.';
+    } else {
+      fb.className = 'quiz-feedback show hint';
+      fb.innerHTML = '💡 Three diagnoses should be selected. Look at the Assessment section carefully. For the glucose finding, consider: have the labs come back, or is the provider still awaiting confirmation?';
+    }
+  }
+}
+
+// ==========================================
+// CASE 1: FORM CHECK (no pop-ups)
+// ==========================================
+let c1FormAttempts = 0;
+let c1FormDone = false;
+
+function checkCase1Form() {
+  if (c1FormDone) return;
+  c1FormAttempts++;
+
+  const answers = {
+    'c1f-insid': 'XBJ882041567',
+    'c1f-pname': 'Santos, Maria',
+    'c1f-dob': '03/15/1985',
+    'c1f-rel': 'self',
+    'c1f-dos': '03/10/2025',
+    'c1f-pos': '11',
+    'c1f-cpt': '99215',
+    'c1f-dxptr': ['A,B,C','A, B, C','ABC','A B C'],
+    'c1f-icd1': 'I10',
+    'c1f-icd2': 'R73.09',
+    'c1f-icd3': 'E66.01',
+    'c1f-npi': '1234567890',
+    'c1f-bnpi': '1987654321'
+  };
+
+  let errors = [];
+  let correct = 0;
+  const total = Object.keys(answers).length;
+
+  for (const [fieldId, expected] of Object.entries(answers)) {
+    const el = document.getElementById(fieldId);
+    const val = el.value.trim();
+    const field = el.closest('.form-field');
+
+    let match = false;
+    if (Array.isArray(expected)) {
+      match = expected.some(e => val.toLowerCase() === e.toLowerCase());
+    } else {
+      match = val.toLowerCase() === expected.toLowerCase();
+    }
+
+    if (match) {
+      correct++;
+      if (field) field.classList.add('correct-field');
+      if (field) field.classList.remove('incorrect-field');
+    } else {
+      if (val) {
+        if (field) field.classList.add('incorrect-field');
+        if (field) field.classList.remove('correct-field');
+      }
+      if (fieldId === 'c1f-insid' && val) errors.push('Check the member ID from the insurance information.');
+      if (fieldId === 'c1f-pname' && val) errors.push('Patient name should be Last, First format.');
+      if (fieldId === 'c1f-pos' && val) errors.push('Reconsider the place of service — where did this visit occur?');
+      if (fieldId === 'c1f-cpt' && val) errors.push('Review the E/M level documented in the Plan section.');
+      if (fieldId === 'c1f-icd1' && val) errors.push('Check your primary diagnosis code.');
+    }
+  }
+
+  const fb = document.getElementById('c1-form-feedback');
+  const dot = document.getElementById('c1fa' + c1FormAttempts);
+  
+  if (correct === total) {
+    c1FormDone = true;
+    fb.className = 'quiz-feedback show correct-fb';
+    fb.innerHTML = `✓ Excellent! All ${total} fields are correct. This claim is accurately completed.`;
+    recordScore('c1-form', 10, c1FormAttempts, true);
+    if (dot) dot.classList.add('success');
+    playCorrect();
+  } else {
+    if (dot) dot.classList.add('used');
+    playWrong();
+    if (c1FormAttempts >= 3) {
+      c1FormDone = true;
+      fb.className = 'quiz-feedback show reveal';
+      fb.innerHTML = `The correct values: Member ID: XBJ882041567 | Patient: Santos, Maria | DOB: 03/15/1985 | Relationship: Self | DOS: 03/10/2025 | POS: 11 (Office) | CPT: 99215 | Dx Pointer: A,B,C | ICD A: I10 | ICD B: R73.09 | ICD C: E66.01 | Rendering NPI: 1234567890 | Billing NPI: 1987654321`;
+      recordScore('c1-form', 10, 3, false);
+    } else {
+      fb.className = 'quiz-feedback show hint';
+      fb.innerHTML = `💡 ${correct} of ${total} fields are correct. ${errors.length ? errors[0] : 'Review the case evidence carefully and try again.'}`;
+    }
+  }
+}
+
+function resetCase1Form() {
+  if (c1FormDone) return;
+  document.querySelectorAll('#c1-form-section .form-input, #c1-form-section .form-select').forEach(el => {
+    el.value = '';
+    const field = el.closest('.form-field');
+    if (field) { field.classList.remove('correct-field', 'incorrect-field'); }
+  });
+}
+
+// ==========================================
+// CONFETTI
+// ==========================================
+function showConfetti() {
+  const colors = ['#00e5ff','#b388ff','#ff4081','#69f0ae','#ffc400'];
+  for (let i = 0; i < 30; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.top = Math.random() * 100 + 'vh';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.width = (6 + Math.random() * 8) + 'px';
+    piece.style.height = (6 + Math.random() * 8) + 'px';
+    piece.style.animationDuration = (0.8 + Math.random() * 0.5) + 's';
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 1500);
+  }
+}
+
+// ==========================================
+// SUMMARY GENERATOR
+// ==========================================
+function generateSummary() {
+  const name = document.getElementById('studentName').value.trim() || 'Student';
+  const date = document.getElementById('summaryDate').value || new Date().toLocaleDateString();
+
+  let total = 0, max = 0, firstTry = 0, totalQ = 0, revised = 0, revisedSuccess = 0;
+  
+  Object.values(state.scores).forEach(s => {
+    total += s.points;
+    max += s.maxPoints;
+    totalQ++;
+    if (s.attempts === 1 && s.correct) firstTry++;
+    if (s.attempts > 1) {
+      revised++;
+      if (s.correct) revisedSuccess++;
+    }
+  });
+
+  const pct = max > 0 ? Math.round((total / max) * 100) : 0;
+  const firstTryPct = totalQ > 0 ? Math.round((firstTry / totalQ) * 100) : 0;
+  const resiliencePct = revised > 0 ? Math.round((revisedSuccess / revised) * 100) : 0;
+
+  const skills = {
+    'SOAP Note Reading': calcSkill(['soap-match', 'q-soap1', 'q-soap2']),
+    'Code Selection (ICD/CPT)': calcSkill(['q-code1', 'q-code2', 'c1-dx', 'icd-hunt', 'cpt-hunt']),
+    'CMS-1500 Form Placement': calcSkill(['q-cms1', 'q-cms2', 'q-cms3', 'c1-form']),
+    'Modifier Logic': calcSkill(['q-mod1', 'mod-s1', 'mod-s2']),
+    'Claim Decision Analysis': calcSkill(['q-trap1', 'q-trap2', 'q-trap3', 'dec1', 'dec2', 'dec3', 'dec4', 'dec5']),
+    'POS & Setting Logic': calcSkill(['q-c1-pos', 'q-c2-pos', 'q-c3-pos']),
+    'Authorization & Payer Logic': calcSkill(['q-c2-auth', 'q-c3-redflag', 'q-c3-claim'])
+  };
+
+  let strengths = [];
+  let reviewAreas = [];
+  for (const [skill, val] of Object.entries(skills)) {
+    if (val >= 80) strengths.push(skill);
+    else if (val < 60) reviewAreas.push(skill);
+  }
+
+  const reflections = {};
+  document.querySelectorAll('.reflection-input').forEach(r => {
+    if (r.value.trim()) reflections[r.id] = r.value.trim();
+  });
+
+  document.getElementById('dashboardArea').classList.remove('hidden');
+  document.getElementById('dashScore').textContent = pct + '%';
+  document.getElementById('dashScoreDetail').textContent = `${total} of ${max} points earned across ${totalQ} scored items`;
+  document.getElementById('dashFirstTry').textContent = firstTryPct + '%';
+  document.getElementById('dashResilience').textContent = revised > 0 ? resiliencePct + '%' : 'N/A';
+
+  const metersEl = document.getElementById('skillMeters');
+  metersEl.innerHTML = '';
+  const meterColors = ['var(--accent-cyan)','var(--accent-green)','var(--accent-purple)','var(--accent-amber)','var(--accent-pink)','var(--accent-teal)','var(--accent-orange)'];
+  let ci = 0;
+  for (const [skill, val] of Object.entries(skills)) {
+    metersEl.innerHTML += `
+      <div class="skill-meter">
+        <div class="skill-meter-label"><span>${skill}</span><span>${val}%</span></div>
+        <div class="skill-meter-bar"><div class="skill-meter-fill" style="width:${val}%; background:${meterColors[ci % meterColors.length]};"></div></div>
+      </div>`;
+    ci++;
+  }
+
+  let summary = `═══════════════════════════════════════\n`;
+  summary += `  CLAIMLAB PRO — PERFORMANCE SUMMARY\n`;
+  summary += `═══════════════════════════════════════\n\n`;
+  summary += `Student: ${name}\n`;
+  summary += `Date: ${date}\n`;
+  summary += `Lab: Medical Billing Investigation Lab\n\n`;
+  summary += `── SCORE ──\n`;
+  summary += `Overall: ${total} / ${max} (${pct}%)\n`;
+  summary += `First-Try Accuracy: ${firstTryPct}%\n`;
+  summary += `Revision Resilience: ${revised > 0 ? resiliencePct + '%' : 'N/A'}\n\n`;
+  summary += `── SKILL AREAS ──\n`;
+  for (const [skill, val] of Object.entries(skills)) {
+    const bar = val >= 80 ? '████████░░' : val >= 60 ? '██████░░░░' : val >= 40 ? '████░░░░░░' : '██░░░░░░░░';
+    summary += `${skill}: ${bar} ${val}%\n`;
+  }
+  summary += `\n── STRENGTHS ──\n`;
+  summary += strengths.length ? strengths.map(s => `• ${s}`).join('\n') : '• Continue building across all areas';
+  summary += `\n\n── AREAS FOR REVIEW ──\n`;
+  summary += reviewAreas.length ? reviewAreas.map(s => `• ${s}`).join('\n') : '• Strong performance across all skill areas';
+  summary += `\n\n── REFLECTIONS ──\n`;
+  if (Object.keys(reflections).length) {
+    for (const [key, val] of Object.entries(reflections)) {
+      const label = key.replace('reflection-', '').replace(/-/g, ' ');
+      summary += `[${label}]: ${val}\n`;
+    }
+  } else {
+    summary += `(No reflections entered)\n`;
+  }
+  summary += `\n═══════════════════════════════════════\n`;
+  summary += `Curriculum Design & Instructional Experience\nby Hilary Homaii. All rights reserved.\n`;
+  summary += `═══════════════════════════════════════`;
+
+  document.getElementById('summaryOutput').textContent = summary;
+
+  showConfetti();
+  playComplete();
+
+  document.getElementById('dashboardArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function calcSkill(questionIds) {
+  let earned = 0, possible = 0;
+  questionIds.forEach(id => {
+    if (state.scores[id]) {
+      earned += state.scores[id].points;
+      possible += state.scores[id].maxPoints;
+    }
+  });
+  return possible > 0 ? Math.round((earned / possible) * 100) : 50;
+}
+
+function copySummary() {
+  const text = document.getElementById('summaryOutput').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.remove('btn-success');
+    btn.classList.add('btn-primary');
+    playCorrect();
+    setTimeout(() => { btn.textContent = '📋 Copy Summary to Clipboard'; btn.classList.add('btn-success'); btn.classList.remove('btn-primary'); }, 2000);
+  });
+}
+
+// ==========================================
+// INITIALIZE ALL QUESTIONS
+// ==========================================
+function initAllQuestions() {
+  // ---- REVIEW: SOAP ----
+  createQuiz('q-soap1', {
+    id: 'q-soap1', points: 3,
+    question: 'A SOAP note states: "Patient reports sharp chest pain radiating to left arm, onset 2 hours ago." Where does this information belong?',
+    options: [
+      { text: 'Subjective — this is the patient\'s own reported symptom description', correct: true, feedback: 'Correct! Patient-reported symptoms always go in the Subjective section.' },
+      { text: 'Objective — this is a measurable clinical finding documented by the provider', correct: false },
+      { text: 'Assessment — this represents the provider\'s diagnostic conclusion about the condition', correct: false },
+      { text: 'Plan — this information drives the treatment approach for the encounter', correct: false }
+    ],
+    hints: ['This is what the patient said, not what the provider observed or concluded.', 'Think: who is speaking here — the patient or the provider?'],
+    reveal: 'Patient-reported information — symptoms, history, complaints — always belongs in the Subjective (S) section of a SOAP note.'
+  });
+
+  createQuiz('q-soap2', {
+    id: 'q-soap2', points: 3,
+    question: 'From a billing perspective, which SOAP section is MOST critical for selecting ICD-10-CM diagnosis codes?',
+    options: [
+      { text: 'Assessment — this section contains the provider\'s documented diagnostic conclusions', correct: true, feedback: 'Correct! The Assessment contains the provider\'s clinical conclusions — the diagnoses you code from.' },
+      { text: 'Subjective — the patient\'s reported symptoms determine which codes to assign', correct: false },
+      { text: 'Objective — lab values and exam findings dictate the correct coding selection', correct: false },
+      { text: 'Plan — treatment decisions indicate what the final diagnosis must be', correct: false }
+    ],
+    hints: ['Symptoms support the diagnosis, but billers code from the provider\'s conclusions, not from symptoms alone.', 'Which section contains the provider\'s actual diagnostic statements?'],
+    reveal: 'Diagnosis codes are selected from the Assessment section, where the provider documents their clinical conclusions. Subjective and Objective support the diagnoses, but we code from the provider\'s assessment.'
+  });
+
+  // ---- REVIEW: CODES ----
+  createQuiz('q-code1', {
+    id: 'q-code1', points: 3,
+    question: 'Which of the following is reported in Box 21 of the CMS-1500?',
+    options: [
+      { text: 'ICD-10-CM diagnosis codes that justify the medical necessity of each service', correct: true, feedback: 'Correct! Box 21 is where diagnosis codes (ICD-10-CM) are listed on the CMS-1500.' },
+      { text: 'CPT procedure codes that describe the services performed during the encounter', correct: false },
+      { text: 'Place of service codes that identify the setting where care was provided', correct: false },
+      { text: 'Modifier codes that provide additional detail about how services were rendered', correct: false }
+    ],
+    hints: ['Think about which codes describe WHY the patient was seen vs. WHAT was done.', 'Diagnosis codes explain the medical necessity for the visit.'],
+    reveal: 'Box 21 on the CMS-1500 holds ICD-10-CM diagnosis codes. CPT codes go in Box 24D, POS in 24B, and modifiers in 24D alongside the CPT code.'
+  });
+
+  createQuiz('q-code2', {
+    id: 'q-code2', points: 3,
+    question: 'A provider performs a comprehensive metabolic panel (CMP) in the office. What type of code would you use to report this service?',
+    options: [
+      { text: 'CPT code — a lab test is a procedure or service performed by the provider', correct: true, feedback: 'Correct! Lab tests are reported with CPT codes. The CMP is CPT 80053.' },
+      { text: 'ICD-10-CM code — a lab test result is a finding that describes the patient\'s condition', correct: false },
+      { text: 'HCPCS Level II code — a lab panel requires a durable equipment or supply code', correct: false },
+      { text: 'Revenue code — laboratory panels are reported through facility-level revenue codes', correct: false }
+    ],
+    hints: ['Is a lab test something the provider DID or something the patient HAS?', 'Services performed = procedure codes.'],
+    reveal: 'Lab tests are services — they are things the provider ordered/performed. Services are reported with CPT codes. ICD codes describe conditions, not services.'
+  });
+
+  createQuiz('q-mod1', {
+    id: 'q-mod1', points: 3,
+    question: 'When is modifier -25 used?',
+    options: [
+      { text: 'When a significant, separately identifiable E/M is performed alongside a procedure on the same day', correct: true, feedback: 'Correct! Modifier -25 indicates the E/M service was above and beyond the typical pre/post work of the procedure.' },
+      { text: 'When a surgical procedure is performed on both the left and right sides of the body', correct: false },
+      { text: 'When the same provider repeats an identical procedure during the same session', correct: false },
+      { text: 'When a planned procedure is reduced in scope due to patient tolerance or complications', correct: false }
+    ],
+    hints: ['Modifier -25 relates to E/M services specifically, not procedures.', 'Think about when a provider does both an evaluation AND a procedure during the same visit.'],
+    reveal: 'Modifier -25 is appended to an E/M code when a significant, separately identifiable E/M service is provided on the same day as a minor procedure. Bilateral = -50, Repeat = -76/-77, Reduced = -52.'
+  });
+
+  // ---- REVIEW: CMS ----
+  createQuiz('q-cms1', {
+    id: 'q-cms1', points: 3,
+    question: 'On the CMS-1500, Box 24E contains the "Diagnosis Pointer." What does this field do?',
+    options: [
+      { text: 'It links each service line to the specific diagnosis code(s) in Box 21 that justify the service', correct: true, feedback: 'Correct! The diagnosis pointer connects each CPT code to the ICD code(s) that support why the service was needed.' },
+      { text: 'It indicates the chronological order in which the provider discovered each diagnosis', correct: false },
+      { text: 'It identifies which diagnosis on the claim carries the highest reimbursement weight', correct: false },
+      { text: 'It flags which diagnosis requires prior authorization from the patient\'s insurance plan', correct: false }
+    ],
+    hints: ['The pointer creates a relationship between what was done (service) and why it was done (diagnosis).', 'Medical necessity means showing the payer that the service was justified by the diagnosis.'],
+    reveal: 'Box 24E links service lines to diagnosis codes using letter pointers (A, B, C, etc.) that correspond to the diagnoses listed in Box 21. This demonstrates medical necessity.'
+  });
+
+  createQuiz('q-cms2', {
+    id: 'q-cms2', points: 3,
+    question: 'Which CMS-1500 box contains the Place of Service (POS) code?',
+    options: [
+      { text: 'Box 24B — the POS code field within the service line detail area of the claim', correct: true, feedback: 'Correct! Box 24B is where the Place of Service code is entered for each service line.' },
+      { text: 'Box 21 — the diagnosis listing section where conditions are documented on the claim', correct: false },
+      { text: 'Box 33 — the billing provider information section at the bottom of the form', correct: false },
+      { text: 'Box 1 — the payer identification section at the top of the claim form', correct: false }
+    ],
+    hints: ['POS is part of the service line detail, which is in the Box 24 row.', 'Box 21 = diagnoses, Box 33 = billing provider info.'],
+    reveal: 'Place of Service is reported in Box 24B. Each service line can have its own POS code. Box 21 = ICD codes, Box 33 = billing provider, Box 1 = payer type.'
+  });
+
+  createQuiz('q-cms3', {
+    id: 'q-cms3', points: 3,
+    question: 'A patient is covered under their spouse\'s insurance. In Box 6, what should be selected?',
+    options: [
+      { text: 'Spouse — the patient is the dependent spouse of the policyholder who carries the plan', correct: true, feedback: 'Correct! When the patient is covered under their spouse\'s policy, Box 6 = Spouse.' },
+      { text: 'Self — the patient is receiving services and therefore is the primary insured individual', correct: false },
+      { text: 'Child — the patient is a family member listed as a dependent on the policy', correct: false },
+      { text: 'Other — the patient\'s relationship does not fall into standard policyholder categories', correct: false }
+    ],
+    hints: ['Box 6 asks about the patient\'s relationship TO the insured (policyholder).', 'If the policyholder is the patient\'s spouse, the relationship is...'],
+    reveal: 'Box 6 captures the patient\'s relationship to the insured (policyholder). If the policy belongs to the patient\'s spouse, select "Spouse."'
+  });
+
+  // ---- REVIEW: TRAPS ----
+  createQuiz('q-trap1', {
+    id: 'q-trap1', points: 3,
+    question: 'A claim is submitted with an invalid member ID number. What happens?',
+    options: [
+      { text: 'Rejected — the payer cannot identify the patient and the claim is returned unprocessed', correct: true, feedback: 'Correct! An invalid member ID is a front-end edit failure. The claim never enters adjudication — it is rejected.' },
+      { text: 'Denied — the payer processes the claim but determines there is no active coverage', correct: false },
+      { text: 'Pended — the payer holds the claim and contacts the practice for corrected information', correct: false },
+      { text: 'Paid — the payer cross-references the patient name and processes the claim normally', correct: false }
+    ],
+    hints: ['Think about when the error is caught. Can the payer even look up the patient with a wrong ID?', 'Rejections happen BEFORE processing. Denials happen AFTER.'],
+    reveal: 'An invalid member ID prevents the payer from identifying the patient. This is a data integrity issue caught at the front end — the claim is REJECTED (returned unprocessed), not denied.'
+  });
+
+  createQuiz('q-trap2', {
+    id: 'q-trap2', points: 3,
+    question: 'A claim is submitted for a service that the patient\'s plan explicitly excludes from coverage (e.g., cosmetic surgery). What outcome?',
+    options: [
+      { text: 'Denied — the claim is processed normally but the payer determines the service is not covered', correct: true, feedback: 'Correct! The claim enters adjudication, the payer reviews it, and determines the service is excluded. This is a denial, not a rejection.' },
+      { text: 'Rejected — the payer returns the claim unprocessed because excluded services cannot be adjudicated', correct: false },
+      { text: 'Paid at a reduced rate — the payer applies an out-of-benefit fee schedule reduction', correct: false },
+      { text: 'Pended — the payer holds the claim to verify the service against the plan\'s exclusion list', correct: false }
+    ],
+    hints: ['The claim has valid data — the issue is a coverage/benefit determination.', 'Coverage decisions require adjudication (processing). What happens when the payer processes and then says no?'],
+    reveal: 'Non-covered services result in DENIALS. The claim data is valid and can be processed (so it\'s not rejected), but after adjudication the payer determines the service is excluded from the patient\'s benefits.'
+  });
+
+  createQuiz('q-trap3', {
+    id: 'q-trap3', points: 3,
+    question: 'A claim is submitted with a CPT code that does not exist in the current code set. What happens?',
+    options: [
+      { text: 'Rejected — an unrecognized procedure code is a data error that prevents the claim from processing', correct: true, feedback: 'Correct! An invalid CPT code is a data integrity error. The claim is rejected because the system cannot process an unrecognized code.' },
+      { text: 'Denied — the payer adjudicates the claim but refuses payment for the unrecognized service', correct: false },
+      { text: 'Pended — the payer flags the code for manual review and requests supporting documentation', correct: false },
+      { text: 'Paid — the payer maps the unrecognized code to the closest valid procedure automatically', correct: false }
+    ],
+    hints: ['Invalid data = the system can\'t process it. What word describes unprocessable claims?', 'This is similar to an invalid member ID — the data itself is wrong.'],
+    reveal: 'Invalid CPT codes, like invalid member IDs or missing required fields, are data errors that prevent the claim from being processed at all. The claim is REJECTED.'
+  });
+
+  // ---- CASE 1 QUESTIONS ----
+  createQuiz('q-c1-pos', {
+    id: 'q-c1-pos', points: 3,
+    question: 'Step 2: Based on the encounter details, what is the appropriate Place of Service (POS) code for this visit?',
+    options: [
+      { text: '11 — Office: a freestanding physician practice or clinic setting', correct: true, feedback: 'Correct! The encounter occurred at the provider\'s office (Springfield Internal Medicine Associates). POS 11 = Office.' },
+      { text: '22 — Outpatient Hospital: a hospital-based outpatient department or clinic', correct: false },
+      { text: '21 — Inpatient Hospital: a facility-based admission for overnight care', correct: false },
+      { text: '81 — Independent Laboratory: a freestanding lab performing diagnostic tests', correct: false }
+    ],
+    hints: ['Look at the encounter details. Where was the patient seen?', 'The setting is described as "Provider\'s office." Match that to the POS code list.'],
+    reveal: 'The encounter details state this was at the provider\'s office. POS 11 = Office. POS 22 would be for hospital-based outpatient services.'
+  });
+
+  createQuiz('q-c1-cpt', {
+    id: 'q-c1-cpt', points: 3,
+    question: 'Step 3: Based on the SOAP note\'s Plan section, what CPT code best represents this visit?',
+    context: 'The Plan states: "Comprehensive history, exam, and moderate complexity MDM performed for this established patient visit."',
+    options: [
+      { text: '99215 — Established patient, level 4 E/M, moderate MDM complexity', correct: true, feedback: 'Correct! The provider documents an established patient visit with moderate MDM. Under 2021 E/M guidelines, moderate MDM maps to 99215.' },
+      { text: '99214 — Established patient, level 3 E/M, low MDM complexity', correct: false },
+      { text: '99205 — New patient, level 5 E/M, high MDM complexity', correct: false },
+      { text: '99213 — Established patient, level 2 E/M, low MDM complexity', correct: false }
+    ],
+    hints: ['Focus on two key factors: Is this a new or established patient? And what is the MDM complexity?', 'The note says "established patient" and "moderate complexity MDM." Match both criteria.'],
+    reveal: 'Established patient + moderate MDM = 99215. Note: 99205 is for NEW patients. The note specifically says "established patient visit." Under current E/M guidelines, MDM level determines the code.'
+  });
+
+  // ---- CASE 2 QUESTIONS ----
+  createQuiz('q-c2-auth', {
+    id: 'q-c2-auth', points: 3,
+    question: 'The authorization was for a diagnostic colonoscopy, but therapeutic removal of lesions was performed. What is the billing concern?',
+    options: [
+      { text: 'The authorization may not cover the therapeutic procedure, requiring updated or additional authorization', correct: true, feedback: 'Correct! When the procedure performed differs from what was authorized, there is a risk of denial. The practice should contact the payer to update or obtain a new/revised authorization.' },
+      { text: 'No concern exists — the initial authorization automatically covers any related procedures done during the visit', correct: false },
+      { text: 'The claim should be submitted using the original diagnostic code to remain consistent with the authorization', correct: false },
+      { text: 'The authorization becomes void since the original procedure was not performed as approved', correct: false }
+    ],
+    hints: ['Authorizations are specific to the procedure approved. If the actual procedure changes, what happens to the authorization?', 'Submitting a code that doesn\'t match what was actually done would be fraudulent — even if it matches the auth.'],
+    reveal: 'Authorizations are procedure-specific. When a diagnostic colonoscopy converts to a therapeutic polypectomy, the authorization may not cover the new procedure. The practice should seek a revised authorization. NEVER code a different procedure to match the auth — that is fraud.'
+  });
+
+  createQuiz('q-c2-pos', {
+    id: 'q-c2-pos', points: 3,
+    question: 'The procedure was performed at Springfield Endoscopy Center, described as an Ambulatory Surgery Center. What is the POS code?',
+    options: [
+      { text: '24 — Ambulatory Surgical Center, a freestanding outpatient surgical facility', correct: true, feedback: 'Correct! An Ambulatory Surgery Center (ASC) is POS 24.' },
+      { text: '11 — Office, a freestanding physician practice or independent clinic setting', correct: false },
+      { text: '22 — Outpatient Hospital, a hospital-based department for outpatient services', correct: false },
+      { text: '21 — Inpatient Hospital, a facility for patients admitted for overnight care', correct: false }
+    ],
+    hints: ['The encounter details specifically describe the facility type. Match it to the POS list.', 'ASC is a distinct facility type with its own POS code — it\'s not the same as an outpatient hospital department.'],
+    reveal: 'Ambulatory Surgery Centers have their own POS code: 24. They are freestanding facilities, distinct from hospital outpatient departments (POS 22) and physician offices (POS 11).'
+  });
+
+  createQuiz('q-c2-cpt', {
+    id: 'q-c2-cpt', points: 4,
+    question: 'Based on the procedure note, which CPT code best represents the primary procedure performed?',
+    context: 'The provider performed a colonoscopy and removed a sessile lesion via snare technique from the sigmoid colon.',
+    options: [
+      { text: '45385 — Colonoscopy with removal of tumor(s), polyp(s), or lesion(s) by snare technique', correct: true, feedback: 'Correct! The primary procedure is a colonoscopy with polypectomy by snare. The diagnostic colonoscopy (45378) is included in the therapeutic code.' },
+      { text: '45378 — Colonoscopy, diagnostic, with or without collection of specimen(s) by brushing', correct: false },
+      { text: '45380 — Colonoscopy with biopsy, single or multiple, by cold forceps or cold snare', correct: false },
+      { text: '45382 — Colonoscopy with control of bleeding, any method including injection or cautery', correct: false }
+    ],
+    hints: ['When a diagnostic procedure converts to a therapeutic one, you code the therapeutic procedure. The snare removal is the key detail.', 'A "snare technique" polypectomy has a specific CPT code. Don\'t default to the diagnostic colonoscopy code.'],
+    reveal: '45385 is the correct code for colonoscopy with snare polypectomy. The diagnostic colonoscopy (45378) is bundled into the therapeutic code — you do not code both. The technique (snare vs. forceps) matters for code selection.'
+  });
+
+  createQuiz('q-c2-mod', {
+    id: 'q-c2-mod', points: 3,
+    question: 'The provider also removed a smaller lesion from the ascending colon using forceps biopsy (45380). If you report both 45385 and 45380, what modifier is needed?',
+    options: [
+      { text: 'Modifier -59 on 45380 — indicates a distinct procedural service at a separate anatomic site', correct: true, feedback: 'Correct! Both procedures are colonoscopy-based but performed at different sites (sigmoid vs. ascending colon). Modifier -59 indicates a distinct procedural service.' },
+      { text: 'Modifier -25 on 45385 — indicates a significant separately identifiable E/M service was performed', correct: false },
+      { text: 'Modifier -51 on 45380 — indicates multiple procedures were performed during the same session', correct: false },
+      { text: 'No modifier needed — two different CPT codes are automatically recognized as separate services', correct: false }
+    ],
+    hints: ['These are two procedures during the same session on the same organ but different sites. The payer needs to know they are distinct.', 'Modifier -25 is for E/M services, not procedures. Modifier -59 addresses bundling edits.'],
+    reveal: 'When two colonoscopy procedures are performed during the same session at different anatomic sites, modifier -59 (Distinct Procedural Service) is appended to the lesser procedure to bypass bundling edits and indicate the services are genuinely separate.'
+  });
+
+  createQuiz('q-c2-dx', {
+    id: 'q-c2-dx', points: 3,
+    question: 'What should be the primary diagnosis code for this encounter?',
+    options: [
+      { text: 'K63.5 — Polyp of colon: the confirmed finding identified and treated during the procedure', correct: true, feedback: 'Correct! The finding of colon polyps is the primary diagnosis. The reason for the visit converted from screening to diagnostic/therapeutic once lesions were found.' },
+      { text: 'Z12.11 — Encounter for screening for malignant neoplasm of colon, routine preventive service', correct: false },
+      { text: 'K92.1 — Melena / rectal bleeding: the symptom the patient reported before the procedure', correct: false },
+      { text: 'Z80.0 — Family history of malignant neoplasm of digestive organs, risk factor only', correct: false }
+    ],
+    hints: ['When a screening procedure discovers a condition, the code changes from screening to the condition found.', 'Lesions were found and removed — what is the diagnosis for the documented finding?'],
+    reveal: 'When a screening colonoscopy identifies a condition (polyps), the diagnosis changes from the screening code (Z12.11) to the condition found (K63.5). The screening code may be listed as secondary. Family history and symptoms are secondary codes.'
+  });
+
+  // ---- CASE 3 QUESTIONS ----
+  createQuiz('q-c3-redflag', {
+    id: 'q-c3-redflag', points: 3,
+    question: 'Before even looking at coding, what is the biggest red flag in this case?',
+    options: [
+      { text: 'The provider is out-of-network and the EPO plan typically does not cover out-of-network services', correct: true, feedback: 'Correct! An EPO (Exclusive Provider Organization) generally does not cover out-of-network services except in emergencies. This visit to an out-of-network orthopedist is a major coverage issue.' },
+      { text: 'The patient has no referral on file, which is often required by managed care plans for specialists', correct: false },
+      { text: 'The injury occurred during a recreational sports activity, which may trigger an exclusion clause', correct: false },
+      { text: 'The MRI was ordered but has not yet been performed, leaving the diagnosis unconfirmed', correct: false }
+    ],
+    hints: ['Look at the insurance section. What type of plan does the patient have, and what does it require?', 'EPO plans have strict network requirements. Check whether this provider is in-network.'],
+    reveal: 'The EPO plan requires all services from in-network providers. Dr. Asante is listed as out-of-network. This is the most critical issue — the claim will likely be denied regardless of how accurately it is coded. Always check network status before submitting.'
+  });
+
+  createQuiz('q-c3-pos', {
+    id: 'q-c3-pos', points: 3,
+    question: 'The setting is described as "outpatient hospital clinic." What is the POS code?',
+    options: [
+      { text: '22 — Outpatient Hospital: a hospital-based outpatient department or clinic', correct: true, feedback: 'Correct! A hospital-based outpatient clinic uses POS 22, not POS 11 (Office).' },
+      { text: '11 — Office: a freestanding physician practice or independent clinic setting', correct: false },
+      { text: '23 — Emergency Room: the emergency department of a hospital-based facility', correct: false },
+      { text: '24 — Ambulatory Surgical Center: a freestanding outpatient surgical facility', correct: false }
+    ],
+    hints: ['A hospital outpatient clinic is different from a standalone physician office.', 'The word "hospital" in the setting description is the key.'],
+    reveal: 'An outpatient hospital clinic uses POS 22 (On Campus-Outpatient Hospital). This is distinct from POS 11 (Office), which is for freestanding physician offices.'
+  });
+
+  createQuiz('q-c3-cpt', {
+    id: 'q-c3-cpt', points: 3,
+    question: 'The Plan states a Level 4 new patient evaluation was performed. What is the CPT code?',
+    options: [
+      { text: '99204 — New patient, level 4 office visit with moderate MDM complexity', correct: true, feedback: 'Correct! The note specifies a new patient with moderate MDM, which is 99204.' },
+      { text: '99214 — Established patient, level 3 visit with low MDM complexity', correct: false },
+      { text: '99205 — New patient, level 5 office visit with high MDM complexity', correct: false },
+      { text: '99215 — Established patient, level 4 visit with moderate MDM complexity', correct: false }
+    ],
+    hints: ['Is this patient new or established to this provider?', 'Match: new patient + moderate MDM.'],
+    reveal: 'The documentation states "new patient evaluation" with "moderate MDM." New patient + moderate MDM = 99204. Note: 99214 and 99215 are for established patients.'
+  });
+
+  createQuiz('q-c3-dx', {
+    id: 'q-c3-dx', points: 3,
+    question: 'What is the most appropriate primary ICD-10-CM code for this encounter?',
+    options: [
+      { text: 'M23.611 — Other spontaneous disruption of ACL, right knee, based on clinical assessment', correct: true, feedback: 'Correct! The assessment states likely ACL disruption of the right knee. This is the most specific code matching the clinical findings.' },
+      { text: 'S83.511A — Sprain of ACL of right knee, initial encounter, traumatic injury classification', correct: false },
+      { text: 'M25.461 — Effusion of right knee, documented physical finding from the examination', correct: false },
+      { text: 'S80.11XA — Contusion of right knee, initial encounter, based on reported bruising', correct: false }
+    ],
+    hints: ['The assessment says "internal derangement" — this is the provider\'s clinical characterization. Look for the M-code that captures disruption of the ACL.', 'The S-codes are for acute traumatic sprains. The provider is documenting internal derangement — consider M-codes.'],
+    reveal: 'The provider documents "internal derangement, highly suggestive of ACL disruption." M23.611 captures the disruption of the ACL. While there was a traumatic mechanism, the provider\'s assessment language guides code selection. The effusion (M25.461) is secondary.'
+  });
+
+  createQuiz('q-c3-claim', {
+    id: 'q-c3-claim', points: 4,
+    question: 'If this claim were submitted as-is, what would the most likely outcome be?',
+    options: [
+      { text: 'Denied — the provider is out-of-network for the EPO plan, with no applicable emergency exception', correct: true, feedback: 'Correct! The EPO plan does not cover out-of-network services in non-emergency situations. This claim would be denied after processing, with the patient potentially responsible for the full amount.' },
+      { text: 'Rejected — the claim contains invalid data elements that prevent it from being processed', correct: false },
+      { text: 'Paid — the coding is accurate and complete, so the claim will be reimbursed normally', correct: false },
+      { text: 'Pended — the payer will hold the claim and request additional clinical documentation', correct: false }
+    ],
+    hints: ['The coding might be perfect, but is coding the only factor that determines payment?', 'Return to the red flag you identified earlier. Network status is a coverage issue, not a data issue.'],
+    reveal: 'Even perfectly coded claims can be denied. The out-of-network provider status under an EPO plan means this is a coverage/benefit issue — the claim will be processed (not rejected) but denied for out-of-network services. Accurate coding alone does not guarantee payment.'
+  });
+
+  // ---- CODE HUNT: ICD ----
+  createCodeHunt('icd-hunt-options', {
+    id: 'icd-hunt', points: 4,
+    options: [
+      { code: 'J20.9', desc: 'Acute bronchitis, unspecified organism — use when the causative agent is not confirmed', correct: true },
+      { code: 'J20.8', desc: 'Acute bronchitis due to other specified organisms — use when a specific non-listed pathogen is identified', correct: false },
+      { code: 'J40', desc: 'Bronchitis, not specified as acute or chronic — use when chronicity is not documented', correct: false },
+      { code: 'J06.9', desc: 'Acute upper respiratory infection, unspecified — use for URI without a specific site diagnosis', correct: false },
+      { code: 'J20.2', desc: 'Acute bronchitis due to streptococcus — use when streptococcal infection is laboratory confirmed', correct: false }
+    ],
+    hints: ['The provider said "likely viral" but did not confirm a specific organism. What code do you use when the organism is unspecified?', 'J40 is for bronchitis NOS (not specified as acute or chronic). But the provider DID specify "acute."'],
+    reveal: '✓ J20.9 — Acute bronchitis, unspecified. The provider documented "acute bronchitis" but the etiology is "likely viral" without lab confirmation of a specific organism. J20.9 covers acute bronchitis when the causative organism is not identified. J40 would be wrong because the provider specified "acute."'
+  });
+
+  // ---- CODE HUNT: CPT ----
+  createCodeHunt('cpt-hunt-options', {
+    id: 'cpt-hunt', points: 4,
+    options: [
+      { code: '11305', desc: 'Shave removal, skin lesion — scalp, neck, hands, feet, or genitalia, diameter 0.5 cm or less', correct: false },
+      { code: '11306', desc: 'Shave removal, skin lesion — scalp, neck, hands, feet, or genitalia, diameter 0.6 to 1.0 cm', correct: false },
+      { code: '11300', desc: 'Shave removal, skin lesion — trunk, arms, or legs, diameter 0.5 cm or less', correct: false },
+      { code: '11301', desc: 'Shave removal, skin lesion — trunk, arms, or legs, diameter 0.6 to 1.0 cm', correct: true },
+      { code: '11302', desc: 'Shave removal, skin lesion — trunk, arms, or legs, diameter 1.1 to 2.0 cm', correct: false }
+    ],
+    hints: ['Two factors determine the code: body site and lesion size. The back is part of the trunk. The size is 0.6 cm.', 'You\'re in the right code family. Match BOTH the site (trunk) AND the size range (0.6-1.0 cm).'],
+    reveal: '✓ 11301 — Shave removal, trunk/arms/legs, 0.6 to 1.0 cm. The back = trunk. The lesion is 0.6 cm, which falls in the 0.6-1.0 cm range. The 11305-11306 series is for different body sites (scalp, neck, hands, feet, genitalia).'
+  });
+
+  // ---- CODE HUNT: MODIFIERS ----
+  createQuiz('q-mod-s1', {
+    id: 'mod-s1', points: 3,
+    question: 'Scenario: A surgeon performs a procedure on a patient\'s right hand. Which modifier indicates laterality?',
+    options: [
+      { text: 'Modifier -RT: specifies the procedure was performed on the right side of the body', correct: true, feedback: 'Correct! Modifier -RT specifies that the procedure was performed on the right side.' },
+      { text: 'Modifier -LT: specifies the procedure was performed on the left side of the body', correct: false },
+      { text: 'Modifier -50: indicates the procedure was performed bilaterally on both sides', correct: false },
+      { text: 'Modifier -59: indicates the service is distinct from another procedure performed', correct: false }
+    ],
+    hints: ['This is straightforward — match the modifier to the side documented.', 'RT = Right, LT = Left.'],
+    reveal: '-RT indicates the right side. Always append the appropriate laterality modifier when the procedure is performed on one side of a paired structure.'
+  });
+
+  createQuiz('q-mod-s2', {
+    id: 'mod-s2', points: 3,
+    question: 'Scenario: During an office visit, a provider performs a skin biopsy AND bills a separate E/M service because the evaluation involved a separate, significant medical issue unrelated to the biopsy. Which modifier goes on the E/M code?',
+    options: [
+      { text: 'Modifier -25: a significant, separately identifiable E/M service performed with a procedure', correct: true, feedback: 'Correct! Modifier -25 is added to the E/M code to indicate it was a separate, significant service beyond the typical work associated with the procedure.' },
+      { text: 'Modifier -59: a distinct procedural service performed at a different anatomic site or session', correct: false },
+      { text: 'Modifier -76: a repeat procedure performed by the same physician on the same day', correct: false },
+      { text: 'Modifier -57: decision for surgery made during an E/M service prior to a major procedure', correct: false }
+    ],
+    hints: ['The modifier goes on the E/M code, not the procedure code. Which modifier is E/M-specific?', '-59 is for procedures. -25 is specifically for E/M services performed alongside procedures.'],
+    reveal: 'Modifier -25 is appended to the E/M code when a significant, separately identifiable evaluation and management service is performed on the same day as a procedure. The key is that the E/M must address a separate issue or involve work above and beyond the typical pre/post procedure work.'
+  });
+
+  // ---- DECISION ZONE ----
+  createQuiz('q-dec1', {
+    id: 'dec1', points: 4,
+    question: 'Scenario: A claim is submitted for a 45-year-old male. The date of birth on the claim reads 02/30/1979. What happens?',
+    options: [
+      { text: 'Rejected — February 30 is not a valid calendar date, making the claim data invalid for processing', correct: true, feedback: 'Correct! February 30 does not exist. This is an invalid data element that prevents processing — the claim is rejected.' },
+      { text: 'Denied — the payer processes the claim but refuses payment due to the inconsistent demographics', correct: false },
+      { text: 'Pended — the payer holds the claim in queue and sends a request for the corrected date of birth', correct: false },
+      { text: 'Paid — the payer\'s system auto-corrects minor date discrepancies and processes the claim normally', correct: false }
+    ],
+    hints: ['Look at the date carefully. Is it a valid calendar date?', 'Invalid data = rejection. The system cannot process what it cannot validate.'],
+    reveal: 'February only has 28 or 29 days. February 30 is an impossible date — this is invalid data, and the claim is REJECTED. Always verify that dates are real calendar dates before submitting.'
+  });
+
+  createQuiz('q-dec2', {
+    id: 'dec2', points: 4,
+    question: 'Scenario: A provider bills CPT 99213 (established patient, low MDM) for a patient diagnosed with J18.9 (pneumonia). The POS is 21 (inpatient hospital). What is the issue?',
+    options: [
+      { text: 'The E/M code is wrong — 99213 is an outpatient code being used in an inpatient setting, causing a mismatch', correct: true, feedback: 'Correct! The 99211-99215 range is for outpatient/office E/M services. Inpatient services (POS 21) use the 99221-99223 range for initial hospital care.' },
+      { text: 'No issue exists — the diagnosis code supports the E/M level regardless of where care was provided', correct: false },
+      { text: 'The diagnosis is insufficient — J18.9 is too vague to justify any inpatient-level E/M code', correct: false },
+      { text: 'The POS should be changed to 11 to align with the outpatient E/M code that was selected', correct: false }
+    ],
+    hints: ['Office E/M codes (99211-99215) have specific place-of-service requirements. Does 99213 belong in an inpatient setting?', 'You cannot change the POS to match the wrong code — the POS must reflect where care actually occurred.'],
+    reveal: 'CPT 99213 is an office/outpatient E/M code. When the POS is 21 (Inpatient Hospital), the correct E/M code set is 99221-99223 (initial inpatient) or 99231-99233 (subsequent inpatient). The mismatch between the E/M code and the POS will likely cause a rejection or denial.'
+  });
+
+  createQuiz('q-dec3', {
+    id: 'dec3', points: 4,
+    question: 'Scenario: A patient visits an in-network dermatologist for an acne follow-up. The claim has valid data, correct coding, and matching POS. However, the plan requires a PCP referral for specialist visits, and no referral is on file. What happens?',
+    options: [
+      { text: 'Denied — the claim is processable but the missing referral requirement causes payment to be refused', correct: true, feedback: 'Correct! The claim data is valid (no rejection), but the payer\'s referral requirement is not met. This results in a denial after adjudication.' },
+      { text: 'Rejected — the absence of a referral number is a missing data element that prevents processing', correct: false },
+      { text: 'Paid — referral requirements are waived for in-network providers under most managed care plans', correct: false },
+      { text: 'Pended — the payer system will automatically generate a referral request to the patient\'s PCP', correct: false }
+    ],
+    hints: ['The claim data itself is valid — it can be processed. But a plan requirement is not met.', 'Missing referral is a coverage/authorization issue, not a data error.'],
+    reveal: 'The claim has valid data, so it will be processed (not rejected). During adjudication, the payer checks plan requirements and finds no referral on file. The claim is DENIED for failure to meet the referral requirement.'
+  });
+
+  createQuiz('q-dec4', {
+    id: 'dec4', points: 4,
+    question: 'Scenario: A claim is submitted for physical therapy (CPT 97110) with diagnosis M54.5 (low back pain). The payer requires prior authorization for PT beyond 6 visits. This is visit #8 with no additional authorization. What happens?',
+    options: [
+      { text: 'Denied — the service exceeds the authorized visit threshold and no additional approval was obtained', correct: true, feedback: 'Correct! The first 6 visits were within the standard benefit. Visit #8 exceeds the threshold requiring authorization. Without it, the claim is denied.' },
+      { text: 'Rejected — the visit count exceeds the maximum allowable data value for this service type', correct: false },
+      { text: 'Paid — the diagnosis of low back pain demonstrates sufficient medical necessity for continued treatment', correct: false },
+      { text: 'Rejected — CPT 97110 is not a valid code for physical therapy services beyond the initial evaluation', correct: false }
+    ],
+    hints: ['The claim data is valid and the codes are correct. The issue is with the payer\'s authorization policy for visits beyond a threshold.', 'Authorization requirements are benefit management rules — failing to meet them results in what type of outcome?'],
+    reveal: 'The claim data is valid (not a rejection). However, the payer policy requires authorization for PT visits beyond 6, and none was obtained for visit #8. This results in a DENIAL after adjudication.'
+  });
+
+  createQuiz('q-dec5', {
+    id: 'dec5', points: 4,
+    question: 'Scenario: A claim is submitted with NPI 0000000000 (all zeros) in the rendering provider field. What happens?',
+    options: [
+      { text: 'Rejected — an all-zero NPI is an invalid identifier and the claim cannot be processed or adjudicated', correct: true, feedback: 'Correct! NPIs must be valid 10-digit numbers assigned by CMS/NPPES. An all-zero NPI is invalid data, causing a rejection.' },
+      { text: 'Denied — the payer processes the claim but cannot verify the provider\'s credentials for payment', correct: false },
+      { text: 'Pended — the payer holds the claim and sends a provider enrollment inquiry to verify the NPI', correct: false },
+      { text: 'Paid — the NPI field is not subject to front-end validation checks during claim submission', correct: false }
+    ],
+    hints: ['An obviously invalid number (all zeros) is a data integrity issue. Can the system process something it cannot validate?', 'This is similar to an invalid member ID or impossible date.'],
+    reveal: 'An all-zero NPI is clearly invalid. NPIs must be real, registered 10-digit numbers. Invalid NPIs are caught at the front-end edit check, and the claim is REJECTED before it ever reaches adjudication.'
+  });
+
+  // ---- Initialize SOAP Match ----
+  initSoapMatch();
+
+  // ---- Initialize Case 1 DX Multi-Select ----
+  initCase1Dx();
+}
+
+// ==========================================
+// ON LOAD
+// ==========================================
+window.addEventListener('DOMContentLoaded', () => {
+  initAllQuestions();
+  updateProgress();
+  updateScoreDisplay();
+});
+</script>
+
+</body>
+</html>
